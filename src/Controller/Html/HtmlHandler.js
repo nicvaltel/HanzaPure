@@ -1,22 +1,33 @@
 
+
+
+// { "button": "statusBtn" }
+// { "button": "buyBtn", "goods": "grain", "quantity": "10" }
 export function _waitForClick() {
-  // document.addEventListener('DOMContentLoaded', function() {
-    return new Promise((resolve) => {
+  return new Promise((resolve) => {
 
-      // const buttons = document.querySelectorAll('button');
-      const BUTTONS_NAMES = ["statusBtn", "buyBtn"]
-      const buttons = BUTTONS_NAMES.map((btnName) => document.getElementById(btnName));
+    const BUTTONS_NAMES = ["statusBtn", "buyBtn"];
+    const buttons = BUTTONS_NAMES.map((btnName) => document.getElementById(btnName));
 
-      const handlers = Array.from(buttons).map((btn) => (() => cleanup(btn)));
-          
-      function cleanup(btn) {
-        buttons.forEach((b, i) => b.removeEventListener("click", handlers[i]));
-        const buttonName = btn.name || btn.id || btn.textContent || 'Unnamed Button';
-        resolve(buttonName);
+    const handlers = buttons.map((btn) => (() => cleanup(btn)));
+
+    function cleanup(btn) {
+      buttons.forEach((b, i) => b.removeEventListener("click", handlers[i]));
+
+      // Формируем объект с данными
+      const payload = { button: btn.id };
+
+      if (btn.id === "buyBtn") {
+        const goods = document.getElementById("goodsInput").value.trim();
+        const qty = document.getElementById("qtyInput").value.trim();
+        payload.goods = goods;
+        payload.quantity = qty;
       }
 
-      buttons.forEach((btn, i) => btn.addEventListener("click", handlers[i]));
-    });
-  // })
-}
+      // Передаём JSON в PureScript
+      resolve(JSON.stringify(payload));
+    }
 
+    buttons.forEach((btn, i) => btn.addEventListener("click", handlers[i]));
+  });
+}

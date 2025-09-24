@@ -30,6 +30,8 @@ to generate this file without the comments in this block.
   , "unsafe-coerce"
   , "refs"
   , "nullable"
+  , "argonaut"
+  , "argonaut-codecs"
    ]
 , packages = ./packages.dhall
 , sources = [ "src/**/*.purs", "test/**/*.purs" ]

@@ -4,25 +4,20 @@
     return new Promise((resolve) => {
       const BUTTONS_NAMES = ["statusBtn", "buyBtn"];
       const buttons = BUTTONS_NAMES.map((btnName) => document.getElementById(btnName));
-      const handlers = Array.from(buttons).map((btn) => () => cleanup(btn));
+      const handlers = buttons.map((btn) => () => cleanup(btn));
       function cleanup(btn) {
         buttons.forEach((b, i) => b.removeEventListener("click", handlers[i]));
-        const buttonName = btn.name || btn.id || btn.textContent || "Unnamed Button";
-        resolve(buttonName);
+        const payload = { button: btn.id };
+        if (btn.id === "buyBtn") {
+          const goods = document.getElementById("goodsInput").value.trim();
+          const qty = document.getElementById("qtyInput").value.trim();
+          payload.goods = goods;
+          payload.quantity = qty;
+        }
+        resolve(JSON.stringify(payload));
       }
       buttons.forEach((btn, i) => btn.addEventListener("click", handlers[i]));
     });
-  }
-
-  // output/Control.Promise/foreign.js
-  function thenImpl(promise2) {
-    return function(errCB) {
-      return function(succCB) {
-        return function() {
-          promise2.then(succCB, errCB);
-        };
-      };
-    };
   }
 
   // output/Control.Semigroupoid/index.js
@@ -65,6 +60,11 @@
       return a;
     };
   };
+  var applyFlipped = function(x) {
+    return function(f) {
+      return f(x);
+    };
+  };
 
   // output/Data.Unit/foreign.js
   var unit = void 0;
@@ -83,16 +83,6 @@
     };
   };
 
-  // output/Data.Semigroup/index.js
-  var append = function(dict) {
-    return dict.append;
-  };
-
-  // output/Control.Alt/index.js
-  var alt = function(dict) {
-    return dict.alt;
-  };
-
   // output/Control.Apply/index.js
   var identity2 = /* @__PURE__ */ identity(categoryFn);
   var apply = function(dict) {
@@ -100,10 +90,10 @@
   };
   var applySecond = function(dictApply) {
     var apply1 = apply(dictApply);
-    var map4 = map(dictApply.Functor0());
+    var map6 = map(dictApply.Functor0());
     return function(a) {
       return function(b) {
-        return apply1(map4($$const(identity2))(a))(b);
+        return apply1(map6($$const(identity2))(a))(b);
       };
     };
   };
@@ -114,10 +104,10 @@
   };
   var liftA1 = function(dictApplicative) {
     var apply2 = apply(dictApplicative.Apply0());
-    var pure1 = pure(dictApplicative);
+    var pure12 = pure(dictApplicative);
     return function(f) {
       return function(a) {
-        return apply2(pure1(f))(a);
+        return apply2(pure12(f))(a);
       };
     };
   };
@@ -129,10 +119,44 @@
   var bind = function(dict) {
     return dict.bind;
   };
+  var bindFlipped = function(dictBind) {
+    return flip(bind(dictBind));
+  };
+  var composeKleisliFlipped = function(dictBind) {
+    var bindFlipped1 = bindFlipped(dictBind);
+    return function(f) {
+      return function(g) {
+        return function(a) {
+          return bindFlipped1(f)(g(a));
+        };
+      };
+    };
+  };
   var discardUnit = {
     discard: function(dictBind) {
       return bind(dictBind);
     }
+  };
+
+  // output/Control.Promise/foreign.js
+  function thenImpl(promise2) {
+    return function(errCB) {
+      return function(succCB) {
+        return function() {
+          promise2.then(succCB, errCB);
+        };
+      };
+    };
+  }
+
+  // output/Data.Semigroup/index.js
+  var append = function(dict) {
+    return dict.append;
+  };
+
+  // output/Control.Alt/index.js
+  var alt = function(dict) {
+    return dict.alt;
   };
 
   // output/Data.Bounded/foreign.js
@@ -140,6 +164,103 @@
   var bottomChar = String.fromCharCode(0);
   var topNumber = Number.POSITIVE_INFINITY;
   var bottomNumber = Number.NEGATIVE_INFINITY;
+
+  // output/Data.Show/foreign.js
+  var showIntImpl = function(n) {
+    return n.toString();
+  };
+  var showStringImpl = function(s) {
+    var l = s.length;
+    return '"' + s.replace(
+      /[\0-\x1F\x7F"\\]/g,
+      // eslint-disable-line no-control-regex
+      function(c, i) {
+        switch (c) {
+          case '"':
+          case "\\":
+            return "\\" + c;
+          case "\x07":
+            return "\\a";
+          case "\b":
+            return "\\b";
+          case "\f":
+            return "\\f";
+          case "\n":
+            return "\\n";
+          case "\r":
+            return "\\r";
+          case "	":
+            return "\\t";
+          case "\v":
+            return "\\v";
+        }
+        var k = i + 1;
+        var empty4 = k < l && s[k] >= "0" && s[k] <= "9" ? "\\&" : "";
+        return "\\" + c.charCodeAt(0).toString(10) + empty4;
+      }
+    ) + '"';
+  };
+
+  // output/Data.Show/index.js
+  var showString = {
+    show: showStringImpl
+  };
+  var showInt = {
+    show: showIntImpl
+  };
+  var show = function(dict) {
+    return dict.show;
+  };
+
+  // output/Data.Maybe/index.js
+  var Nothing = /* @__PURE__ */ function() {
+    function Nothing2() {
+    }
+    ;
+    Nothing2.value = new Nothing2();
+    return Nothing2;
+  }();
+  var Just = /* @__PURE__ */ function() {
+    function Just2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    Just2.create = function(value0) {
+      return new Just2(value0);
+    };
+    return Just2;
+  }();
+  var showMaybe = function(dictShow) {
+    var show4 = show(dictShow);
+    return {
+      show: function(v) {
+        if (v instanceof Just) {
+          return "(Just " + (show4(v.value0) + ")");
+        }
+        ;
+        if (v instanceof Nothing) {
+          return "Nothing";
+        }
+        ;
+        throw new Error("Failed pattern match at Data.Maybe (line 223, column 1 - line 225, column 28): " + [v.constructor.name]);
+      }
+    };
+  };
+  var maybe = function(v) {
+    return function(v1) {
+      return function(v2) {
+        if (v2 instanceof Nothing) {
+          return v;
+        }
+        ;
+        if (v2 instanceof Just) {
+          return v1(v2.value0);
+        }
+        ;
+        throw new Error("Failed pattern match at Data.Maybe (line 237, column 1 - line 237, column 51): " + [v.constructor.name, v1.constructor.name, v2.constructor.name]);
+      };
+    };
+  };
 
   // output/Data.Either/index.js
   var Left = /* @__PURE__ */ function() {
@@ -162,6 +283,28 @@
     };
     return Right2;
   }();
+  var showEither = function(dictShow) {
+    var show4 = show(dictShow);
+    return function(dictShow1) {
+      var show14 = show(dictShow1);
+      return {
+        show: function(v) {
+          if (v instanceof Left) {
+            return "(Left " + (show4(v.value0) + ")");
+          }
+          ;
+          if (v instanceof Right) {
+            return "(Right " + (show14(v.value0) + ")");
+          }
+          ;
+          throw new Error("Failed pattern match at Data.Either (line 173, column 1 - line 175, column 46): " + [v.constructor.name]);
+        }
+      };
+    };
+  };
+  var note = function(a) {
+    return maybe(new Left(a))(Right.create);
+  };
   var functorEither = {
     map: function(f) {
       return function(m) {
@@ -177,6 +320,7 @@
       };
     }
   };
+  var map2 = /* @__PURE__ */ map(functorEither);
   var either = function(v) {
     return function(v1) {
       return function(v2) {
@@ -192,6 +336,46 @@
       };
     };
   };
+  var applyEither = {
+    apply: function(v) {
+      return function(v1) {
+        if (v instanceof Left) {
+          return new Left(v.value0);
+        }
+        ;
+        if (v instanceof Right) {
+          return map2(v.value0)(v1);
+        }
+        ;
+        throw new Error("Failed pattern match at Data.Either (line 70, column 1 - line 72, column 30): " + [v.constructor.name, v1.constructor.name]);
+      };
+    },
+    Functor0: function() {
+      return functorEither;
+    }
+  };
+  var bindEither = {
+    bind: /* @__PURE__ */ either(function(e) {
+      return function(v) {
+        return new Left(e);
+      };
+    })(function(a) {
+      return function(f) {
+        return f(a);
+      };
+    }),
+    Apply0: function() {
+      return applyEither;
+    }
+  };
+  var applicativeEither = /* @__PURE__ */ function() {
+    return {
+      pure: Right.create,
+      Apply0: function() {
+        return applyEither;
+      }
+    };
+  }();
 
   // output/Effect/foreign.js
   var pureE = function(a) {
@@ -209,13 +393,13 @@
 
   // output/Control.Monad/index.js
   var ap = function(dictMonad) {
-    var bind3 = bind(dictMonad.Bind1());
-    var pure3 = pure(dictMonad.Applicative0());
+    var bind4 = bind(dictMonad.Bind1());
+    var pure5 = pure(dictMonad.Applicative0());
     return function(f) {
       return function(a) {
-        return bind3(f)(function(f$prime) {
-          return bind3(a)(function(a$prime) {
-            return pure3(f$prime(a$prime));
+        return bind4(f)(function(f$prime) {
+          return bind4(a)(function(a$prime) {
+            return pure5(f$prime(a$prime));
           });
         });
       };
@@ -228,7 +412,7 @@
   };
 
   // output/Effect/index.js
-  var $runtime_lazy = function(name2, moduleName, init2) {
+  var $runtime_lazy = function(name2, moduleName, init3) {
     var state2 = 0;
     var val;
     return function(lineNumber) {
@@ -237,7 +421,7 @@
       if (state2 === 1)
         throw new ReferenceError(name2 + " was needed before it finished initializing (module " + moduleName + ", line " + lineNumber + ")", moduleName, lineNumber);
       state2 = 1;
-      val = init2();
+      val = init3();
       state2 = 2;
       return val;
     };
@@ -357,6 +541,11 @@
     };
     return Tuple2;
   }();
+  var uncurry = function(f) {
+    return function(v) {
+      return f(v.value0)(v.value1);
+    };
+  };
 
   // output/Effect.Class/index.js
   var liftEffect = function(dict) {
@@ -364,7 +553,7 @@
   };
 
   // output/Control.Monad.Except.Trans/index.js
-  var map2 = /* @__PURE__ */ map(functorEither);
+  var map3 = /* @__PURE__ */ map(functorEither);
   var ExceptT = function(x) {
     return x;
   };
@@ -380,7 +569,7 @@
     var map1 = map(dictFunctor);
     return {
       map: function(f) {
-        return mapExceptT(map1(map2(f)));
+        return mapExceptT(map1(map3(f)));
       }
     };
   };
@@ -395,13 +584,13 @@
     };
   };
   var bindExceptT = function(dictMonad) {
-    var bind3 = bind(dictMonad.Bind1());
-    var pure3 = pure(dictMonad.Applicative0());
+    var bind4 = bind(dictMonad.Bind1());
+    var pure5 = pure(dictMonad.Applicative0());
     return {
       bind: function(v) {
         return function(k) {
-          return bind3(v)(either(function($187) {
-            return pure3(Left.create($187));
+          return bind4(v)(either(function($187) {
+            return pure5(Left.create($187));
           })(function(a) {
             var v1 = k(a);
             return v1;
@@ -453,25 +642,25 @@
     var append2 = append(dictSemigroup);
     return function(dictMonad) {
       var Bind1 = dictMonad.Bind1();
-      var bind3 = bind(Bind1);
-      var pure3 = pure(dictMonad.Applicative0());
+      var bind4 = bind(Bind1);
+      var pure5 = pure(dictMonad.Applicative0());
       var functorExceptT1 = functorExceptT(Bind1.Apply0().Functor0());
       return {
         alt: function(v) {
           return function(v1) {
-            return bind3(v)(function(rm) {
+            return bind4(v)(function(rm) {
               if (rm instanceof Right) {
-                return pure3(new Right(rm.value0));
+                return pure5(new Right(rm.value0));
               }
               ;
               if (rm instanceof Left) {
-                return bind3(v1)(function(rn) {
+                return bind4(v1)(function(rn) {
                   if (rn instanceof Right) {
-                    return pure3(new Right(rn.value0));
+                    return pure5(new Right(rn.value0));
                   }
                   ;
                   if (rn instanceof Left) {
-                    return pure3(new Left(append2(rm.value0)(rn.value0)));
+                    return pure5(new Left(append2(rm.value0)(rn.value0)));
                   }
                   ;
                   throw new Error("Failed pattern match at Control.Monad.Except.Trans (line 86, column 9 - line 88, column 49): " + [rn.constructor.name]);
@@ -513,9 +702,9 @@
 
   // output/Data.Foldable/foreign.js
   var foldrArray = function(f) {
-    return function(init2) {
+    return function(init3) {
       return function(xs) {
-        var acc = init2;
+        var acc = init3;
         var len = xs.length;
         for (var i = len - 1; i >= 0; i--) {
           acc = f(xs[i])(acc);
@@ -525,9 +714,9 @@
     };
   };
   var foldlArray = function(f) {
-    return function(init2) {
+    return function(init3) {
       return function(xs) {
-        var acc = init2;
+        var acc = init3;
         var len = xs.length;
         for (var i = 0; i < len; i++) {
           acc = f(acc)(xs[i]);
@@ -542,19 +731,48 @@
     return dict.empty;
   };
 
+  // output/Data.Bifunctor/index.js
+  var identity3 = /* @__PURE__ */ identity(categoryFn);
+  var bimap = function(dict) {
+    return dict.bimap;
+  };
+  var lmap = function(dictBifunctor) {
+    var bimap1 = bimap(dictBifunctor);
+    return function(f) {
+      return bimap1(f)(identity3);
+    };
+  };
+  var bifunctorEither = {
+    bimap: function(v) {
+      return function(v1) {
+        return function(v2) {
+          if (v2 instanceof Left) {
+            return new Left(v(v2.value0));
+          }
+          ;
+          if (v2 instanceof Right) {
+            return new Right(v1(v2.value0));
+          }
+          ;
+          throw new Error("Failed pattern match at Data.Bifunctor (line 32, column 1 - line 34, column 36): " + [v.constructor.name, v1.constructor.name, v2.constructor.name]);
+        };
+      };
+    }
+  };
+
   // output/Data.Foldable/index.js
   var foldr = function(dict) {
     return dict.foldr;
   };
   var traverse_ = function(dictApplicative) {
     var applySecond2 = applySecond(dictApplicative.Apply0());
-    var pure3 = pure(dictApplicative);
+    var pure5 = pure(dictApplicative);
     return function(dictFoldable) {
       var foldr22 = foldr(dictFoldable);
       return function(f) {
         return foldr22(function($454) {
           return applySecond2(f($454));
-        })(pure3(unit));
+        })(pure5(unit));
       };
     };
   };
@@ -606,23 +824,23 @@
       };
     }
     return function(apply2) {
-      return function(map4) {
-        return function(pure3) {
+      return function(map6) {
+        return function(pure5) {
           return function(f) {
             return function(array) {
               function go(bot, top2) {
                 switch (top2 - bot) {
                   case 0:
-                    return pure3([]);
+                    return pure5([]);
                   case 1:
-                    return map4(array1)(f(array[bot]));
+                    return map6(array1)(f(array[bot]));
                   case 2:
-                    return apply2(map4(array2)(f(array[bot])))(f(array[bot + 1]));
+                    return apply2(map6(array2)(f(array[bot])))(f(array[bot + 1]));
                   case 3:
-                    return apply2(apply2(map4(array3)(f(array[bot])))(f(array[bot + 1])))(f(array[bot + 2]));
+                    return apply2(apply2(map6(array3)(f(array[bot])))(f(array[bot + 1])))(f(array[bot + 2]));
                   default:
                     var pivot = bot + Math.floor((top2 - bot) / 4) * 2;
-                    return apply2(map4(concat2)(go(bot, pivot)))(go(pivot, top2));
+                    return apply2(map6(concat2)(go(bot, pivot)))(go(pivot, top2));
                 }
               }
               return go(0, array.length);
@@ -632,6 +850,16 @@
       };
     };
   }();
+
+  // output/Data.Traversable/index.js
+  var traverse = function(dict) {
+    return dict.traverse;
+  };
+
+  // output/Data.TraversableWithIndex/index.js
+  var traverseWithIndex = function(dict) {
+    return dict.traverseWithIndex;
+  };
 
   // output/Data.NonEmpty/index.js
   var NonEmpty = /* @__PURE__ */ function() {
@@ -648,32 +876,32 @@
     return NonEmpty2;
   }();
   var singleton2 = function(dictPlus) {
-    var empty2 = empty(dictPlus);
+    var empty4 = empty(dictPlus);
     return function(a) {
-      return new NonEmpty(a, empty2);
+      return new NonEmpty(a, empty4);
     };
   };
 
   // output/Data.List.Types/index.js
   var Nil = /* @__PURE__ */ function() {
-    function Nil2() {
+    function Nil3() {
     }
     ;
-    Nil2.value = new Nil2();
-    return Nil2;
+    Nil3.value = new Nil3();
+    return Nil3;
   }();
   var Cons = /* @__PURE__ */ function() {
-    function Cons2(value0, value1) {
+    function Cons3(value0, value1) {
       this.value0 = value0;
       this.value1 = value1;
     }
     ;
-    Cons2.create = function(value0) {
+    Cons3.create = function(value0) {
       return function(value1) {
-        return new Cons2(value0, value1);
+        return new Cons3(value0, value1);
       };
     };
-    return Cons2;
+    return Cons3;
   }();
   var NonEmptyList = function(x) {
     return x;
@@ -922,15 +1150,15 @@
     }
     var Scheduler = function() {
       var limit = 1024;
-      var size = 0;
+      var size3 = 0;
       var ix = 0;
       var queue = new Array(limit);
       var draining = false;
       function drain() {
         var thunk;
         draining = true;
-        while (size !== 0) {
-          size--;
+        while (size3 !== 0) {
+          size3--;
           thunk = queue[ix];
           queue[ix] = void 0;
           ix = (ix + 1) % limit;
@@ -944,13 +1172,13 @@
         },
         enqueue: function(cb) {
           var i, tmp;
-          if (size === limit) {
+          if (size3 === limit) {
             tmp = draining;
             drain();
             draining = tmp;
           }
-          queue[(ix + size) % limit] = cb;
-          size++;
+          queue[(ix + size3) % limit] = cb;
+          size3++;
           if (!draining) {
             drain();
           }
@@ -1034,7 +1262,7 @@
     function Fiber(util, supervisor, aff) {
       var runTick = 0;
       var status = SUSPENDED;
-      var step = aff;
+      var step2 = aff;
       var fail2 = null;
       var interrupt = null;
       var bhead = null;
@@ -1054,7 +1282,7 @@
             case STEP_BIND:
               status = CONTINUE;
               try {
-                step = bhead(step);
+                step2 = bhead(step2);
                 if (btail === null) {
                   bhead = null;
                 } else {
@@ -1064,47 +1292,47 @@
               } catch (e) {
                 status = RETURN;
                 fail2 = util.left(e);
-                step = null;
+                step2 = null;
               }
               break;
             case STEP_RESULT:
-              if (util.isLeft(step)) {
+              if (util.isLeft(step2)) {
                 status = RETURN;
-                fail2 = step;
-                step = null;
+                fail2 = step2;
+                step2 = null;
               } else if (bhead === null) {
                 status = RETURN;
               } else {
                 status = STEP_BIND;
-                step = util.fromRight(step);
+                step2 = util.fromRight(step2);
               }
               break;
             case CONTINUE:
-              switch (step.tag) {
+              switch (step2.tag) {
                 case BIND:
                   if (bhead) {
                     btail = new Aff2(CONS, bhead, btail);
                   }
-                  bhead = step._2;
+                  bhead = step2._2;
                   status = CONTINUE;
-                  step = step._1;
+                  step2 = step2._1;
                   break;
                 case PURE:
                   if (bhead === null) {
                     status = RETURN;
-                    step = util.right(step._1);
+                    step2 = util.right(step2._1);
                   } else {
                     status = STEP_BIND;
-                    step = step._1;
+                    step2 = step2._1;
                   }
                   break;
                 case SYNC:
                   status = STEP_RESULT;
-                  step = runSync(util.left, util.right, step._1);
+                  step2 = runSync(util.left, util.right, step2._1);
                   break;
                 case ASYNC:
                   status = PENDING;
-                  step = runAsync(util.left, step._1, function(result2) {
+                  step2 = runAsync(util.left, step2._1, function(result2) {
                     return function() {
                       if (runTick !== localRunTick) {
                         return;
@@ -1115,7 +1343,7 @@
                           return;
                         }
                         status = STEP_RESULT;
-                        step = result2;
+                        step2 = result2;
                         run3(runTick);
                       });
                     };
@@ -1123,46 +1351,46 @@
                   return;
                 case THROW:
                   status = RETURN;
-                  fail2 = util.left(step._1);
-                  step = null;
+                  fail2 = util.left(step2._1);
+                  step2 = null;
                   break;
                 case CATCH:
                   if (bhead === null) {
-                    attempts = new Aff2(CONS, step, attempts, interrupt);
+                    attempts = new Aff2(CONS, step2, attempts, interrupt);
                   } else {
-                    attempts = new Aff2(CONS, step, new Aff2(CONS, new Aff2(RESUME, bhead, btail), attempts, interrupt), interrupt);
+                    attempts = new Aff2(CONS, step2, new Aff2(CONS, new Aff2(RESUME, bhead, btail), attempts, interrupt), interrupt);
                   }
                   bhead = null;
                   btail = null;
                   status = CONTINUE;
-                  step = step._1;
+                  step2 = step2._1;
                   break;
                 case BRACKET:
                   bracketCount++;
                   if (bhead === null) {
-                    attempts = new Aff2(CONS, step, attempts, interrupt);
+                    attempts = new Aff2(CONS, step2, attempts, interrupt);
                   } else {
-                    attempts = new Aff2(CONS, step, new Aff2(CONS, new Aff2(RESUME, bhead, btail), attempts, interrupt), interrupt);
+                    attempts = new Aff2(CONS, step2, new Aff2(CONS, new Aff2(RESUME, bhead, btail), attempts, interrupt), interrupt);
                   }
                   bhead = null;
                   btail = null;
                   status = CONTINUE;
-                  step = step._1;
+                  step2 = step2._1;
                   break;
                 case FORK:
                   status = STEP_RESULT;
-                  tmp = Fiber(util, supervisor, step._2);
+                  tmp = Fiber(util, supervisor, step2._2);
                   if (supervisor) {
                     supervisor.register(tmp);
                   }
-                  if (step._1) {
+                  if (step2._1) {
                     tmp.run();
                   }
-                  step = util.right(tmp);
+                  step2 = util.right(tmp);
                   break;
                 case SEQ:
                   status = CONTINUE;
-                  step = sequential2(util, supervisor, step._1);
+                  step2 = sequential2(util, supervisor, step2._1);
                   break;
               }
               break;
@@ -1171,7 +1399,7 @@
               btail = null;
               if (attempts === null) {
                 status = COMPLETED;
-                step = interrupt || fail2 || step;
+                step2 = interrupt || fail2 || step2;
               } else {
                 tmp = attempts._3;
                 attempt = attempts._1;
@@ -1182,7 +1410,7 @@
                       status = RETURN;
                     } else if (fail2) {
                       status = CONTINUE;
-                      step = attempt._2(util.fromLeft(fail2));
+                      step2 = attempt._2(util.fromLeft(fail2));
                       fail2 = null;
                     }
                     break;
@@ -1193,43 +1421,43 @@
                       bhead = attempt._1;
                       btail = attempt._2;
                       status = STEP_BIND;
-                      step = util.fromRight(step);
+                      step2 = util.fromRight(step2);
                     }
                     break;
                   case BRACKET:
                     bracketCount--;
                     if (fail2 === null) {
-                      result = util.fromRight(step);
+                      result = util.fromRight(step2);
                       attempts = new Aff2(CONS, new Aff2(RELEASE, attempt._2, result), attempts, tmp);
                       if (interrupt === tmp || bracketCount > 0) {
                         status = CONTINUE;
-                        step = attempt._3(result);
+                        step2 = attempt._3(result);
                       }
                     }
                     break;
                   case RELEASE:
-                    attempts = new Aff2(CONS, new Aff2(FINALIZED, step, fail2), attempts, interrupt);
+                    attempts = new Aff2(CONS, new Aff2(FINALIZED, step2, fail2), attempts, interrupt);
                     status = CONTINUE;
                     if (interrupt && interrupt !== tmp && bracketCount === 0) {
-                      step = attempt._1.killed(util.fromLeft(interrupt))(attempt._2);
+                      step2 = attempt._1.killed(util.fromLeft(interrupt))(attempt._2);
                     } else if (fail2) {
-                      step = attempt._1.failed(util.fromLeft(fail2))(attempt._2);
+                      step2 = attempt._1.failed(util.fromLeft(fail2))(attempt._2);
                     } else {
-                      step = attempt._1.completed(util.fromRight(step))(attempt._2);
+                      step2 = attempt._1.completed(util.fromRight(step2))(attempt._2);
                     }
                     fail2 = null;
                     bracketCount++;
                     break;
                   case FINALIZER:
                     bracketCount++;
-                    attempts = new Aff2(CONS, new Aff2(FINALIZED, step, fail2), attempts, interrupt);
+                    attempts = new Aff2(CONS, new Aff2(FINALIZED, step2, fail2), attempts, interrupt);
                     status = CONTINUE;
-                    step = attempt._1;
+                    step2 = attempt._1;
                     break;
                   case FINALIZED:
                     bracketCount--;
                     status = RETURN;
-                    step = attempt._1;
+                    step2 = attempt._1;
                     fail2 = attempt._2;
                     break;
                 }
@@ -1239,7 +1467,7 @@
               for (var k in joins) {
                 if (joins.hasOwnProperty(k)) {
                   rethrow = rethrow && joins[k].rethrow;
-                  runEff(joins[k].handler(step));
+                  runEff(joins[k].handler(step2));
                 }
               }
               joins = null;
@@ -1247,10 +1475,10 @@
                 setTimeout(function() {
                   throw util.fromLeft(fail2);
                 }, 0);
-              } else if (util.isLeft(step) && rethrow) {
+              } else if (util.isLeft(step2) && rethrow) {
                 setTimeout(function() {
                   if (rethrow) {
-                    throw util.fromLeft(step);
+                    throw util.fromLeft(step2);
                   }
                 }, 0);
               }
@@ -1267,7 +1495,7 @@
         return function() {
           if (status === COMPLETED) {
             rethrow = rethrow && join3.rethrow;
-            join3.handler(step)();
+            join3.handler(step2)();
             return function() {
             };
           }
@@ -1298,7 +1526,7 @@
             case SUSPENDED:
               interrupt = util.left(error3);
               status = COMPLETED;
-              step = interrupt;
+              step2 = interrupt;
               run3(runTick);
               break;
             case PENDING:
@@ -1307,10 +1535,10 @@
               }
               if (bracketCount === 0) {
                 if (status === PENDING) {
-                  attempts = new Aff2(CONS, new Aff2(FINALIZER, step(error3)), attempts, interrupt);
+                  attempts = new Aff2(CONS, new Aff2(FINALIZER, step2(error3)), attempts, interrupt);
                 }
                 status = RETURN;
-                step = null;
+                step2 = null;
                 fail2 = null;
                 run3(++runTick);
               }
@@ -1321,7 +1549,7 @@
               }
               if (bracketCount === 0) {
                 status = RETURN;
-                step = null;
+                step2 = null;
                 fail2 = null;
               }
           }
@@ -1369,19 +1597,19 @@
       var interrupt = null;
       var root = EMPTY;
       function kill(error3, par2, cb2) {
-        var step = par2;
-        var head = null;
-        var tail = null;
+        var step2 = par2;
+        var head3 = null;
+        var tail2 = null;
         var count = 0;
         var kills2 = {};
         var tmp, kid;
         loop:
           while (true) {
             tmp = null;
-            switch (step.tag) {
+            switch (step2.tag) {
               case FORKED:
-                if (step._3 === EMPTY) {
-                  tmp = fibers[step._1];
+                if (step2._3 === EMPTY) {
+                  tmp = fibers[step2._1];
                   kills2[count++] = tmp.kill(error3, function(result) {
                     return function() {
                       count--;
@@ -1391,27 +1619,27 @@
                     };
                   });
                 }
-                if (head === null) {
+                if (head3 === null) {
                   break loop;
                 }
-                step = head._2;
-                if (tail === null) {
-                  head = null;
+                step2 = head3._2;
+                if (tail2 === null) {
+                  head3 = null;
                 } else {
-                  head = tail._1;
-                  tail = tail._2;
+                  head3 = tail2._1;
+                  tail2 = tail2._2;
                 }
                 break;
               case MAP:
-                step = step._2;
+                step2 = step2._2;
                 break;
               case APPLY:
               case ALT:
-                if (head) {
-                  tail = new Aff2(CONS, head, tail);
+                if (head3) {
+                  tail2 = new Aff2(CONS, head3, tail2);
                 }
-                head = step;
-                step = step._1;
+                head3 = step2;
+                step2 = step2._1;
                 break;
             }
           }
@@ -1426,13 +1654,13 @@
         }
         return kills2;
       }
-      function join2(result, head, tail) {
-        var fail2, step, lhs, rhs, tmp, kid;
+      function join2(result, head3, tail2) {
+        var fail2, step2, lhs, rhs, tmp, kid;
         if (util.isLeft(result)) {
           fail2 = result;
-          step = null;
+          step2 = null;
         } else {
-          step = result;
+          step2 = result;
           fail2 = null;
         }
         loop:
@@ -1444,38 +1672,38 @@
             if (interrupt !== null) {
               return;
             }
-            if (head === null) {
-              cb(fail2 || step)();
+            if (head3 === null) {
+              cb(fail2 || step2)();
               return;
             }
-            if (head._3 !== EMPTY) {
+            if (head3._3 !== EMPTY) {
               return;
             }
-            switch (head.tag) {
+            switch (head3.tag) {
               case MAP:
                 if (fail2 === null) {
-                  head._3 = util.right(head._1(util.fromRight(step)));
-                  step = head._3;
+                  head3._3 = util.right(head3._1(util.fromRight(step2)));
+                  step2 = head3._3;
                 } else {
-                  head._3 = fail2;
+                  head3._3 = fail2;
                 }
                 break;
               case APPLY:
-                lhs = head._1._3;
-                rhs = head._2._3;
+                lhs = head3._1._3;
+                rhs = head3._2._3;
                 if (fail2) {
-                  head._3 = fail2;
+                  head3._3 = fail2;
                   tmp = true;
                   kid = killId++;
-                  kills[kid] = kill(early, fail2 === lhs ? head._2 : head._1, function() {
+                  kills[kid] = kill(early, fail2 === lhs ? head3._2 : head3._1, function() {
                     return function() {
                       delete kills[kid];
                       if (tmp) {
                         tmp = false;
-                      } else if (tail === null) {
+                      } else if (tail2 === null) {
                         join2(fail2, null, null);
                       } else {
-                        join2(fail2, tail._1, tail._2);
+                        join2(fail2, tail2._1, tail2._2);
                       }
                     };
                   });
@@ -1486,33 +1714,33 @@
                 } else if (lhs === EMPTY || rhs === EMPTY) {
                   return;
                 } else {
-                  step = util.right(util.fromRight(lhs)(util.fromRight(rhs)));
-                  head._3 = step;
+                  step2 = util.right(util.fromRight(lhs)(util.fromRight(rhs)));
+                  head3._3 = step2;
                 }
                 break;
               case ALT:
-                lhs = head._1._3;
-                rhs = head._2._3;
+                lhs = head3._1._3;
+                rhs = head3._2._3;
                 if (lhs === EMPTY && util.isLeft(rhs) || rhs === EMPTY && util.isLeft(lhs)) {
                   return;
                 }
                 if (lhs !== EMPTY && util.isLeft(lhs) && rhs !== EMPTY && util.isLeft(rhs)) {
-                  fail2 = step === lhs ? rhs : lhs;
-                  step = null;
-                  head._3 = fail2;
+                  fail2 = step2 === lhs ? rhs : lhs;
+                  step2 = null;
+                  head3._3 = fail2;
                 } else {
-                  head._3 = step;
+                  head3._3 = step2;
                   tmp = true;
                   kid = killId++;
-                  kills[kid] = kill(early, step === lhs ? head._2 : head._1, function() {
+                  kills[kid] = kill(early, step2 === lhs ? head3._2 : head3._1, function() {
                     return function() {
                       delete kills[kid];
                       if (tmp) {
                         tmp = false;
-                      } else if (tail === null) {
-                        join2(step, null, null);
+                      } else if (tail2 === null) {
+                        join2(step2, null, null);
                       } else {
-                        join2(step, tail._1, tail._2);
+                        join2(step2, tail2._1, tail2._2);
                       }
                     };
                   });
@@ -1523,11 +1751,11 @@
                 }
                 break;
             }
-            if (tail === null) {
-              head = null;
+            if (tail2 === null) {
+              head3 = null;
             } else {
-              head = tail._1;
-              tail = tail._2;
+              head3 = tail2._1;
+              tail2 = tail2._2;
             }
           }
       }
@@ -1542,9 +1770,9 @@
       }
       function run3() {
         var status = CONTINUE;
-        var step = par;
-        var head = null;
-        var tail = null;
+        var step2 = par;
+        var head3 = null;
+        var tail2 = null;
         var tmp, fid;
         loop:
           while (true) {
@@ -1552,37 +1780,37 @@
             fid = null;
             switch (status) {
               case CONTINUE:
-                switch (step.tag) {
+                switch (step2.tag) {
                   case MAP:
-                    if (head) {
-                      tail = new Aff2(CONS, head, tail);
+                    if (head3) {
+                      tail2 = new Aff2(CONS, head3, tail2);
                     }
-                    head = new Aff2(MAP, step._1, EMPTY, EMPTY);
-                    step = step._2;
+                    head3 = new Aff2(MAP, step2._1, EMPTY, EMPTY);
+                    step2 = step2._2;
                     break;
                   case APPLY:
-                    if (head) {
-                      tail = new Aff2(CONS, head, tail);
+                    if (head3) {
+                      tail2 = new Aff2(CONS, head3, tail2);
                     }
-                    head = new Aff2(APPLY, EMPTY, step._2, EMPTY);
-                    step = step._1;
+                    head3 = new Aff2(APPLY, EMPTY, step2._2, EMPTY);
+                    step2 = step2._1;
                     break;
                   case ALT:
-                    if (head) {
-                      tail = new Aff2(CONS, head, tail);
+                    if (head3) {
+                      tail2 = new Aff2(CONS, head3, tail2);
                     }
-                    head = new Aff2(ALT, EMPTY, step._2, EMPTY);
-                    step = step._1;
+                    head3 = new Aff2(ALT, EMPTY, step2._2, EMPTY);
+                    step2 = step2._1;
                     break;
                   default:
                     fid = fiberId++;
                     status = RETURN;
-                    tmp = step;
-                    step = new Aff2(FORKED, fid, new Aff2(CONS, head, tail), EMPTY);
+                    tmp = step2;
+                    step2 = new Aff2(FORKED, fid, new Aff2(CONS, head3, tail2), EMPTY);
                     tmp = Fiber(util, supervisor, tmp);
                     tmp.onComplete({
                       rethrow: false,
-                      handler: resolve(step)
+                      handler: resolve(step2)
                     })();
                     fibers[fid] = tmp;
                     if (supervisor) {
@@ -1591,27 +1819,27 @@
                 }
                 break;
               case RETURN:
-                if (head === null) {
+                if (head3 === null) {
                   break loop;
                 }
-                if (head._1 === EMPTY) {
-                  head._1 = step;
+                if (head3._1 === EMPTY) {
+                  head3._1 = step2;
                   status = CONTINUE;
-                  step = head._2;
-                  head._2 = EMPTY;
+                  step2 = head3._2;
+                  head3._2 = EMPTY;
                 } else {
-                  head._2 = step;
-                  step = head;
-                  if (tail === null) {
-                    head = null;
+                  head3._2 = step2;
+                  step2 = head3;
+                  if (tail2 === null) {
+                    head3 = null;
                   } else {
-                    head = tail._1;
-                    tail = tail._2;
+                    head3 = tail2._1;
+                    tail2 = tail2._2;
                   }
                 }
             }
           }
-        root = step;
+        root = step2;
         for (fid = 0; fid < fiberId; fid++) {
           fibers[fid].run();
         }
@@ -1753,7 +1981,7 @@
   };
 
   // output/Control.Parallel/index.js
-  var identity3 = /* @__PURE__ */ identity(categoryFn);
+  var identity4 = /* @__PURE__ */ identity(categoryFn);
   var parTraverse_ = function(dictParallel) {
     var sequential2 = sequential(dictParallel);
     var traverse_2 = traverse_(dictParallel.Applicative1());
@@ -1773,7 +2001,7 @@
   var parSequence_ = function(dictParallel) {
     var parTraverse_1 = parTraverse_(dictParallel);
     return function(dictFoldable) {
-      return parTraverse_1(dictFoldable)(identity3);
+      return parTraverse_1(dictFoldable)(identity4);
     };
   };
 
@@ -1802,7 +2030,7 @@
   };
 
   // output/Effect.Aff/index.js
-  var $runtime_lazy2 = function(name2, moduleName, init2) {
+  var $runtime_lazy2 = function(name2, moduleName, init3) {
     var state2 = 0;
     var val;
     return function(lineNumber) {
@@ -1811,7 +2039,7 @@
       if (state2 === 1)
         throw new ReferenceError(name2 + " was needed before it finished initializing (module " + moduleName + ", line " + lineNumber + ")", moduleName, lineNumber);
       state2 = 1;
-      val = init2();
+      val = init3();
       state2 = 2;
       return val;
     };
@@ -1978,17 +2206,17 @@
 
   // output/Foreign/index.js
   var TypeMismatch = /* @__PURE__ */ function() {
-    function TypeMismatch2(value0, value1) {
+    function TypeMismatch3(value0, value1) {
       this.value0 = value0;
       this.value1 = value1;
     }
     ;
-    TypeMismatch2.create = function(value0) {
+    TypeMismatch3.create = function(value0) {
       return function(value1) {
-        return new TypeMismatch2(value0, value1);
+        return new TypeMismatch3(value0, value1);
       };
     };
-    return TypeMismatch2;
+    return TypeMismatch3;
   }();
   var unsafeFromForeign = unsafeCoerce2;
   var fail = function(dictMonad) {
@@ -1998,12 +2226,12 @@
     };
   };
   var unsafeReadTagged = function(dictMonad) {
-    var pure1 = pure(applicativeExceptT(dictMonad));
+    var pure12 = pure(applicativeExceptT(dictMonad));
     var fail1 = fail(dictMonad);
     return function(tag) {
       return function(value) {
         if (tagOf(value) === tag) {
-          return pure1(unsafeFromForeign(value));
+          return pure12(unsafeFromForeign(value));
         }
         ;
         if (otherwise) {
@@ -2021,10 +2249,10 @@
   // output/Control.Promise/index.js
   var voidRight2 = /* @__PURE__ */ voidRight(functorEffect);
   var mempty2 = /* @__PURE__ */ mempty(monoidCanceler);
-  var identity4 = /* @__PURE__ */ identity(categoryFn);
+  var identity5 = /* @__PURE__ */ identity(categoryFn);
   var alt2 = /* @__PURE__ */ alt(/* @__PURE__ */ altExceptT(semigroupNonEmptyList)(monadIdentity));
   var unsafeReadTagged2 = /* @__PURE__ */ unsafeReadTagged(monadIdentity);
-  var map3 = /* @__PURE__ */ map(/* @__PURE__ */ functorExceptT(functorIdentity));
+  var map4 = /* @__PURE__ */ map(/* @__PURE__ */ functorExceptT(functorIdentity));
   var readString2 = /* @__PURE__ */ readString(monadIdentity);
   var bind2 = /* @__PURE__ */ bind(bindAff);
   var liftEffect2 = /* @__PURE__ */ liftEffect(monadEffectAff);
@@ -2042,15 +2270,105 @@
   var coerce3 = function(fn) {
     return either(function(v) {
       return error("Promise failed, couldn't extract JS Error or String");
-    })(identity4)(runExcept(alt2(unsafeReadTagged2("Error")(fn))(map3(error)(readString2(fn)))));
+    })(identity5)(runExcept(alt2(unsafeReadTagged2("Error")(fn))(map4(error)(readString2(fn)))));
   };
   var toAff = /* @__PURE__ */ toAff$prime(coerce3);
   var toAffE = function(f) {
     return bind2(liftEffect2(f))(toAff);
   };
 
-  // output/Adapter.Html.HtmlHandler/index.js
-  var waitForClick = /* @__PURE__ */ toAffE(_waitForClick);
+  // output/Data.Argonaut.Core/foreign.js
+  function stringify(j) {
+    return JSON.stringify(j);
+  }
+  function _caseJson(isNull3, isBool, isNum, isStr, isArr, isObj, j) {
+    if (j == null)
+      return isNull3();
+    else if (typeof j === "boolean")
+      return isBool(j);
+    else if (typeof j === "number")
+      return isNum(j);
+    else if (typeof j === "string")
+      return isStr(j);
+    else if (Object.prototype.toString.call(j) === "[object Array]")
+      return isArr(j);
+    else
+      return isObj(j);
+  }
+
+  // output/Foreign.Object/foreign.js
+  function _copyST(m) {
+    return function() {
+      var r = {};
+      for (var k in m) {
+        if (hasOwnProperty.call(m, k)) {
+          r[k] = m[k];
+        }
+      }
+      return r;
+    };
+  }
+  var empty2 = {};
+  function runST(f) {
+    return f();
+  }
+  function _fmapObject(m0, f) {
+    var m = {};
+    for (var k in m0) {
+      if (hasOwnProperty.call(m0, k)) {
+        m[k] = f(m0[k]);
+      }
+    }
+    return m;
+  }
+  function _mapWithKey(m0, f) {
+    var m = {};
+    for (var k in m0) {
+      if (hasOwnProperty.call(m0, k)) {
+        m[k] = f(k)(m0[k]);
+      }
+    }
+    return m;
+  }
+  function _foldM(bind4) {
+    return function(f) {
+      return function(mz) {
+        return function(m) {
+          var acc = mz;
+          function g(k2) {
+            return function(z) {
+              return f(z)(k2)(m[k2]);
+            };
+          }
+          for (var k in m) {
+            if (hasOwnProperty.call(m, k)) {
+              acc = bind4(acc)(g(k));
+            }
+          }
+          return acc;
+        };
+      };
+    };
+  }
+  function _lookup(no, yes, k, m) {
+    return k in m ? yes(m[k]) : no;
+  }
+  function toArrayWithKey(f) {
+    return function(m) {
+      var r = [];
+      for (var k in m) {
+        if (hasOwnProperty.call(m, k)) {
+          r.push(f(k)(m[k]));
+        }
+      }
+      return r;
+    };
+  }
+  var keys = Object.keys || toArrayWithKey(function(k) {
+    return function() {
+      return k;
+    };
+  });
 
   // output/Data.Array/foreign.js
   var replicateFill = function(count, value) {
@@ -2070,14 +2388,14 @@
   };
   var replicateImpl = typeof Array.prototype.fill === "function" ? replicateFill : replicatePolyfill;
   var fromFoldableImpl = function() {
-    function Cons2(head, tail) {
-      this.head = head;
-      this.tail = tail;
+    function Cons3(head3, tail2) {
+      this.head = head3;
+      this.tail = tail2;
     }
     var emptyList = {};
-    function curryCons(head) {
-      return function(tail) {
-        return new Cons2(head, tail);
+    function curryCons(head3) {
+      return function(tail2) {
+        return new Cons3(head3, tail2);
       };
     }
     function listToArray(list) {
@@ -2090,8 +2408,8 @@
       }
       return result;
     }
-    return function(foldr3, xs) {
-      return listToArray(foldr3(curryCons)(emptyList)(xs));
+    return function(foldr4, xs) {
+      return listToArray(foldr4(curryCons)(emptyList)(xs));
     };
   }();
   var sortByImpl = function() {
@@ -2185,11 +2503,524 @@
     };
   }();
 
+  // output/Data.Function.Uncurried/foreign.js
+  var runFn4 = function(fn) {
+    return function(a) {
+      return function(b) {
+        return function(c) {
+          return function(d) {
+            return fn(a, b, c, d);
+          };
+        };
+      };
+    };
+  };
+
+  // output/Foreign.Object.ST/foreign.js
+  function poke2(k) {
+    return function(v) {
+      return function(m) {
+        return function() {
+          m[k] = v;
+          return m;
+        };
+      };
+    };
+  }
+
+  // output/Foreign.Object/index.js
+  var foldr3 = /* @__PURE__ */ foldr(foldableArray);
+  var identity6 = /* @__PURE__ */ identity(categoryFn);
+  var values = /* @__PURE__ */ toArrayWithKey(function(v) {
+    return function(v1) {
+      return v1;
+    };
+  });
+  var thawST = _copyST;
+  var mutate = function(f) {
+    return function(m) {
+      return runST(function __do2() {
+        var s = thawST(m)();
+        f(s)();
+        return s;
+      });
+    };
+  };
+  var mapWithKey = function(f) {
+    return function(m) {
+      return _mapWithKey(m, f);
+    };
+  };
+  var lookup = /* @__PURE__ */ function() {
+    return runFn4(_lookup)(Nothing.value)(Just.create);
+  }();
+  var insert = function(k) {
+    return function(v) {
+      return mutate(poke2(k)(v));
+    };
+  };
+  var functorObject = {
+    map: function(f) {
+      return function(m) {
+        return _fmapObject(m, f);
+      };
+    }
+  };
+  var functorWithIndexObject = {
+    mapWithIndex: mapWithKey,
+    Functor0: function() {
+      return functorObject;
+    }
+  };
+  var fold2 = /* @__PURE__ */ _foldM(applyFlipped);
+  var foldMap2 = function(dictMonoid) {
+    var append12 = append(dictMonoid.Semigroup0());
+    var mempty3 = mempty(dictMonoid);
+    return function(f) {
+      return fold2(function(acc) {
+        return function(k) {
+          return function(v) {
+            return append12(acc)(f(k)(v));
+          };
+        };
+      })(mempty3);
+    };
+  };
+  var foldableObject = {
+    foldl: function(f) {
+      return fold2(function(z) {
+        return function(v) {
+          return f(z);
+        };
+      });
+    },
+    foldr: function(f) {
+      return function(z) {
+        return function(m) {
+          return foldr3(f)(z)(values(m));
+        };
+      };
+    },
+    foldMap: function(dictMonoid) {
+      var foldMap12 = foldMap2(dictMonoid);
+      return function(f) {
+        return foldMap12($$const(f));
+      };
+    }
+  };
+  var foldableWithIndexObject = {
+    foldlWithIndex: function(f) {
+      return fold2(flip(f));
+    },
+    foldrWithIndex: function(f) {
+      return function(z) {
+        return function(m) {
+          return foldr3(uncurry(f))(z)(toArrayWithKey(Tuple.create)(m));
+        };
+      };
+    },
+    foldMapWithIndex: function(dictMonoid) {
+      return foldMap2(dictMonoid);
+    },
+    Foldable0: function() {
+      return foldableObject;
+    }
+  };
+  var traversableWithIndexObject = {
+    traverseWithIndex: function(dictApplicative) {
+      var Apply0 = dictApplicative.Apply0();
+      var apply2 = apply(Apply0);
+      var map6 = map(Apply0.Functor0());
+      var pure12 = pure(dictApplicative);
+      return function(f) {
+        return function(ms) {
+          return fold2(function(acc) {
+            return function(k) {
+              return function(v) {
+                return apply2(map6(flip(insert(k)))(acc))(f(k)(v));
+              };
+            };
+          })(pure12(empty2))(ms);
+        };
+      };
+    },
+    FunctorWithIndex0: function() {
+      return functorWithIndexObject;
+    },
+    FoldableWithIndex1: function() {
+      return foldableWithIndexObject;
+    },
+    Traversable2: function() {
+      return traversableObject;
+    }
+  };
+  var traversableObject = {
+    traverse: function(dictApplicative) {
+      var $96 = traverseWithIndex(traversableWithIndexObject)(dictApplicative);
+      return function($97) {
+        return $96($$const($97));
+      };
+    },
+    sequence: function(dictApplicative) {
+      return traverse(traversableObject)(dictApplicative)(identity6);
+    },
+    Functor0: function() {
+      return functorObject;
+    },
+    Foldable1: function() {
+      return foldableObject;
+    }
+  };
+
+  // output/Data.Argonaut.Core/index.js
+  var verbJsonType = function(def) {
+    return function(f) {
+      return function(g) {
+        return g(def)(f);
+      };
+    };
+  };
+  var toJsonType = /* @__PURE__ */ function() {
+    return verbJsonType(Nothing.value)(Just.create);
+  }();
+  var isJsonType = /* @__PURE__ */ verbJsonType(false)(/* @__PURE__ */ $$const(true));
+  var caseJsonString = function(d) {
+    return function(f) {
+      return function(j) {
+        return _caseJson($$const(d), $$const(d), $$const(d), f, $$const(d), $$const(d), j);
+      };
+    };
+  };
+  var caseJsonObject = function(d) {
+    return function(f) {
+      return function(j) {
+        return _caseJson($$const(d), $$const(d), $$const(d), $$const(d), $$const(d), f, j);
+      };
+    };
+  };
+  var toObject = /* @__PURE__ */ toJsonType(caseJsonObject);
+  var caseJsonNull = function(d) {
+    return function(f) {
+      return function(j) {
+        return _caseJson(f, $$const(d), $$const(d), $$const(d), $$const(d), $$const(d), j);
+      };
+    };
+  };
+  var isNull2 = /* @__PURE__ */ isJsonType(caseJsonNull);
+
+  // output/Data.Argonaut.Decode.Error/index.js
+  var show2 = /* @__PURE__ */ show(showString);
+  var show1 = /* @__PURE__ */ show(showInt);
+  var TypeMismatch2 = /* @__PURE__ */ function() {
+    function TypeMismatch3(value0) {
+      this.value0 = value0;
+    }
+    ;
+    TypeMismatch3.create = function(value0) {
+      return new TypeMismatch3(value0);
+    };
+    return TypeMismatch3;
+  }();
+  var UnexpectedValue = /* @__PURE__ */ function() {
+    function UnexpectedValue2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    UnexpectedValue2.create = function(value0) {
+      return new UnexpectedValue2(value0);
+    };
+    return UnexpectedValue2;
+  }();
+  var AtIndex = /* @__PURE__ */ function() {
+    function AtIndex2(value0, value1) {
+      this.value0 = value0;
+      this.value1 = value1;
+    }
+    ;
+    AtIndex2.create = function(value0) {
+      return function(value1) {
+        return new AtIndex2(value0, value1);
+      };
+    };
+    return AtIndex2;
+  }();
+  var AtKey = /* @__PURE__ */ function() {
+    function AtKey2(value0, value1) {
+      this.value0 = value0;
+      this.value1 = value1;
+    }
+    ;
+    AtKey2.create = function(value0) {
+      return function(value1) {
+        return new AtKey2(value0, value1);
+      };
+    };
+    return AtKey2;
+  }();
+  var Named = /* @__PURE__ */ function() {
+    function Named2(value0, value1) {
+      this.value0 = value0;
+      this.value1 = value1;
+    }
+    ;
+    Named2.create = function(value0) {
+      return function(value1) {
+        return new Named2(value0, value1);
+      };
+    };
+    return Named2;
+  }();
+  var MissingValue = /* @__PURE__ */ function() {
+    function MissingValue2() {
+    }
+    ;
+    MissingValue2.value = new MissingValue2();
+    return MissingValue2;
+  }();
+  var showJsonDecodeError = {
+    show: function(v) {
+      if (v instanceof TypeMismatch2) {
+        return "(TypeMismatch " + (show2(v.value0) + ")");
+      }
+      ;
+      if (v instanceof UnexpectedValue) {
+        return "(UnexpectedValue " + (stringify(v.value0) + ")");
+      }
+      ;
+      if (v instanceof AtIndex) {
+        return "(AtIndex " + (show1(v.value0) + (" " + (show(showJsonDecodeError)(v.value1) + ")")));
+      }
+      ;
+      if (v instanceof AtKey) {
+        return "(AtKey " + (show2(v.value0) + (" " + (show(showJsonDecodeError)(v.value1) + ")")));
+      }
+      ;
+      if (v instanceof Named) {
+        return "(Named " + (show2(v.value0) + (" " + (show(showJsonDecodeError)(v.value1) + ")")));
+      }
+      ;
+      if (v instanceof MissingValue) {
+        return "MissingValue";
+      }
+      ;
+      throw new Error("Failed pattern match at Data.Argonaut.Decode.Error (line 24, column 10 - line 30, column 35): " + [v.constructor.name]);
+    }
+  };
+
+  // output/Data.Array.NonEmpty.Internal/foreign.js
+  var traverse1Impl = function() {
+    function Cont(fn) {
+      this.fn = fn;
+    }
+    var emptyList = {};
+    var ConsCell = function(head3, tail2) {
+      this.head = head3;
+      this.tail = tail2;
+    };
+    function finalCell(head3) {
+      return new ConsCell(head3, emptyList);
+    }
+    function consList(x) {
+      return function(xs) {
+        return new ConsCell(x, xs);
+      };
+    }
+    function listToArray(list) {
+      var arr = [];
+      var xs = list;
+      while (xs !== emptyList) {
+        arr.push(xs.head);
+        xs = xs.tail;
+      }
+      return arr;
+    }
+    return function(apply2, map6, f) {
+      var buildFrom = function(x, ys) {
+        return apply2(map6(consList)(f(x)))(ys);
+      };
+      var go = function(acc, currentLen, xs) {
+        if (currentLen === 0) {
+          return acc;
+        } else {
+          var last3 = xs[currentLen - 1];
+          return new Cont(function() {
+            var built = go(buildFrom(last3, acc), currentLen - 1, xs);
+            return built;
+          });
+        }
+      };
+      return function(array) {
+        var acc = map6(finalCell)(f(array[array.length - 1]));
+        var result = go(acc, array.length - 1, array);
+        while (result instanceof Cont) {
+          result = result.fn();
+        }
+        return map6(listToArray)(result);
+      };
+    };
+  }();
+
   // output/Data.String.CodePoints/foreign.js
   var hasArrayFrom = typeof Array.from === "function";
   var hasStringIterator = typeof Symbol !== "undefined" && Symbol != null && typeof Symbol.iterator !== "undefined" && typeof String.prototype[Symbol.iterator] === "function";
   var hasFromCodePoint = typeof String.prototype.fromCodePoint === "function";
   var hasCodePointAt = typeof String.prototype.codePointAt === "function";
+
+  // output/Data.Argonaut.Decode.Decoders/index.js
+  var pure3 = /* @__PURE__ */ pure(applicativeEither);
+  var map5 = /* @__PURE__ */ map(functorEither);
+  var lmap2 = /* @__PURE__ */ lmap(bifunctorEither);
+  var composeKleisliFlipped2 = /* @__PURE__ */ composeKleisliFlipped(bindEither);
+  var traverse5 = /* @__PURE__ */ traverse(traversableObject)(applicativeEither);
+  var getFieldOptional$prime = function(decoder) {
+    return function(obj) {
+      return function(str) {
+        var decode = function(json) {
+          var $35 = isNull2(json);
+          if ($35) {
+            return pure3(Nothing.value);
+          }
+          ;
+          return map5(Just.create)(lmap2(AtKey.create(str))(decoder(json)));
+        };
+        return maybe(pure3(Nothing.value))(decode)(lookup(str)(obj));
+      };
+    };
+  };
+  var getField = function(decoder) {
+    return function(obj) {
+      return function(str) {
+        return maybe(new Left(new AtKey(str, MissingValue.value)))(function() {
+          var $48 = lmap2(AtKey.create(str));
+          return function($49) {
+            return $48(decoder($49));
+          };
+        }())(lookup(str)(obj));
+      };
+    };
+  };
+  var decodeString = /* @__PURE__ */ function() {
+    return caseJsonString(new Left(new TypeMismatch2("String")))(Right.create);
+  }();
+  var decodeJObject = /* @__PURE__ */ function() {
+    var $50 = note(new TypeMismatch2("Object"));
+    return function($51) {
+      return $50(toObject($51));
+    };
+  }();
+  var decodeForeignObject = function(decoder) {
+    return composeKleisliFlipped2(function() {
+      var $86 = lmap2(Named.create("ForeignObject"));
+      var $87 = traverse5(decoder);
+      return function($88) {
+        return $86($87($88));
+      };
+    }())(decodeJObject);
+  };
+
+  // output/Data.Argonaut.Decode.Class/index.js
+  var decodeJsonString = {
+    decodeJson: decodeString
+  };
+  var decodeJsonJson = /* @__PURE__ */ function() {
+    return {
+      decodeJson: Right.create
+    };
+  }();
+  var decodeJson = function(dict) {
+    return dict.decodeJson;
+  };
+  var decodeForeignObject2 = function(dictDecodeJson) {
+    return {
+      decodeJson: decodeForeignObject(decodeJson(dictDecodeJson))
+    };
+  };
+
+  // output/Data.Argonaut.Decode.Combinators/index.js
+  var getFieldOptional$prime2 = function(dictDecodeJson) {
+    return getFieldOptional$prime(decodeJson(dictDecodeJson));
+  };
+  var getField2 = function(dictDecodeJson) {
+    return getField(decodeJson(dictDecodeJson));
+  };
+
+  // output/Data.Argonaut.Parser/foreign.js
+  function _jsonParser(fail2, succ, s) {
+    try {
+      return succ(JSON.parse(s));
+    } catch (e) {
+      return fail2(e.message);
+    }
+  }
+
+  // output/Data.Argonaut.Parser/index.js
+  var jsonParser = function(j) {
+    return _jsonParser(Left.create, Right.create, j);
+  };
+
+  // output/Adapter.Html.HtmlHandler/index.js
+  var show3 = /* @__PURE__ */ show(/* @__PURE__ */ showMaybe(showString));
+  var bind3 = /* @__PURE__ */ bind(bindEither);
+  var decodeJson2 = /* @__PURE__ */ decodeJson(/* @__PURE__ */ decodeForeignObject2(decodeJsonJson));
+  var getField3 = /* @__PURE__ */ getField2(decodeJsonString);
+  var getFieldOptional$prime3 = /* @__PURE__ */ getFieldOptional$prime2(decodeJsonString);
+  var pure4 = /* @__PURE__ */ pure(applicativeEither);
+  var pure1 = /* @__PURE__ */ pure(applicativeAff);
+  var show12 = /* @__PURE__ */ show(showJsonDecodeError);
+  var Payload = /* @__PURE__ */ function() {
+    function Payload2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    Payload2.create = function(value0) {
+      return new Payload2(value0);
+    };
+    return Payload2;
+  }();
+  var showPayload = {
+    show: function(v) {
+      return "Payload {button: " + (v.value0.button + (", goods: " + (show3(v.value0.goods) + (", quantity: " + (show3(v.value0.quantity) + "}")))));
+    }
+  };
+  var decodePayload = {
+    decodeJson: function(json) {
+      return bind3(decodeJson2(json))(function(obj) {
+        return bind3(getField3(obj)("button"))(function(button) {
+          return bind3(getFieldOptional$prime3(obj)("goods"))(function(goods) {
+            return bind3(getFieldOptional$prime3(obj)("quantity"))(function(quantity) {
+              return pure4(new Payload({
+                button,
+                goods,
+                quantity
+              }));
+            });
+          });
+        });
+      });
+    }
+  };
+  var decodeJson1 = /* @__PURE__ */ decodeJson(decodePayload);
+  var waitForClick = /* @__PURE__ */ bind(bindAff)(/* @__PURE__ */ toAffE(_waitForClick))(function(jsonString) {
+    var v = jsonParser(jsonString);
+    if (v instanceof Left) {
+      return pure1(new Left("Parse error: " + v.value0));
+    }
+    ;
+    if (v instanceof Right) {
+      var v1 = decodeJson1(v.value0);
+      if (v1 instanceof Left) {
+        return pure1(new Left("Decode error: " + show12(v1.value0)));
+      }
+      ;
+      if (v1 instanceof Right) {
+        return pure1(new Right(v1.value0));
+      }
+      ;
+      throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 55, column 19 - line 57, column 44): " + [v1.constructor.name]);
+    }
+    ;
+    throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 53, column 3 - line 57, column 44): " + [v.constructor.name]);
+  });
 
   // output/Effect.Console/foreign.js
   var log2 = function(s) {
@@ -2236,6 +3067,7 @@
   var bind1 = /* @__PURE__ */ bind(bindAff);
   var discard22 = /* @__PURE__ */ discard2(bindAff);
   var liftEffect3 = /* @__PURE__ */ liftEffect(monadEffectAff);
+  var show13 = /* @__PURE__ */ show(/* @__PURE__ */ showEither(showString)(showPayload));
   var initState = /* @__PURE__ */ function() {
     var productionSchemas2 = [{
       product: Grain.value,
@@ -2302,7 +3134,7 @@
   }();
   var gameLoop = function(refGs) {
     return bind1(waitForClick)(function(s) {
-      return discard22(liftEffect3(log2("PRESSED: " + s)))(function() {
+      return discard22(liftEffect3(log2("PRESSED: " + show13(s))))(function() {
         return gameLoop(refGs);
       });
     });

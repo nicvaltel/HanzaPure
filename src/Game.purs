@@ -5,7 +5,7 @@ import Model.Types
 import Prelude
 
 import Adapter.Html.HtmlHandler as HtmlHandler
-import Controller.BrowserPrompt (prompt)
+import Controller.Html.BrowserPrompt (prompt)
 import Data.Either (Either(..))
 import Data.Int (fromString, toNumber)
 import Data.Maybe (Maybe(..))
@@ -53,7 +53,7 @@ loopConsole ref = do
 gameLoop ::  Ref.Ref GameState -> Aff Unit
 gameLoop refGs = do
   s <- HtmlHandler.waitForClick
-  liftEffect $ log $ "PRESSED: " <> s
+  liftEffect $ log $ "PRESSED: " <> show s
   -- liftEffect $ HtmlHandler.printGameMessage $ show newGs
   let newGs = refGs
   gameLoop newGs

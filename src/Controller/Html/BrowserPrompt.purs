@@ -1,4 +1,4 @@
-module Controller.BrowserPrompt (prompt) where
+module Controller.Html.BrowserPrompt (prompt) where
 
 import Prelude
 
@@ -13,3 +13,6 @@ prompt :: String -> Effect (Maybe String)
 prompt msg = do
   result <- runEffectFn1 _prompt msg
   pure (toMaybe result)
+
+
+
