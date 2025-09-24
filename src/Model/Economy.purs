@@ -14,15 +14,13 @@ import Data.Array ((:))
 import Data.Array as A
 import Data.Either (Either(..))
 import Data.Foldable (find, foldl, sum)
-import Data.Int (toNumber, ceil)
 import Data.Maybe (Maybe(..), fromMaybe)
-import Data.String as S
 import Data.Tuple (Tuple(..), snd)
 
 
-lookupAmount :: Goods -> Array (Tuple Goods Int) -> Int
+lookupAmount :: Goods -> Array (Tuple Goods Quantity) -> Quantity
 lookupAmount g xs =
-  fromMaybe 0 $ snd <$> find (\(Tuple gg _) -> gg == g) xs
+  fromMaybe 0.0 $ snd <$> find (\(Tuple gg _) -> gg == g) xs
 
 updateMarket :: City -> City
 updateMarket city =
@@ -31,20 +29,20 @@ updateMarket city =
     newMarket = updateMarketByProduction city.productionSchemas $ 
                 updateMarketByConsumption city.consumption city.market
 
-updateMarketByConsumption :: Array (Tuple Goods Int) -> Market -> Market
+updateMarketByConsumption :: Array (Tuple Goods Quantity) -> Market -> Market
 updateMarketByConsumption cons (Market items) =
   Market (map updateItemByConsumption items)
   where
     updateItemByConsumption item =
       let consumed = lookupAmount item.goods cons
-          newStock = max 0 (item.stock - consumed)
-          basePrice = 100
-          newPrice = basePrice + (if newStock == 0 then 100 else 0)
-                   + (50 - min 50 newStock)
+          newStock = max 0.0 (item.stock - consumed)
+          basePrice = 100.0
+          newPrice = basePrice + (if newStock == 0.0 then 100.0 else 0.0)
+                   + (50.0 - min 50.0 newStock)
       in item
         { stock = newStock
         , priceAsk = Price newPrice
-        , priceBid = Price (ceil ((toNumber newPrice) * 0.9))
+        , priceBid = Price (newPrice * 0.9)
         }
 
 updateMarketByProduction :: Array ProductionSchema -> Market -> Market
@@ -85,7 +83,7 @@ updateMarketItemInMarket :: MarketItem -> Market -> Market
 updateMarketItemInMarket updated (Market items) =
   Market (updated : A.filter (\i -> i.goods /= updated.goods) items)
 
-addToCargo :: Goods -> Int -> Array CargoItem -> Array CargoItem
+addToCargo :: Goods -> Quantity -> Array CargoItem -> Array CargoItem
 addToCargo g q arr =
   case A.uncons arr of
     Nothing -> [ { goods: g, quantity: q } ]
@@ -94,22 +92,22 @@ addToCargo g q arr =
         then head { quantity = head.quantity + q } : tail
         else head : addToCargo g q tail
 
-removeFromCargo :: Goods -> Int -> Array CargoItem -> Array CargoItem
+removeFromCargo :: Goods -> Quantity -> Array CargoItem -> Array CargoItem
 removeFromCargo g q =
-  A.filter (\ci -> ci.quantity > 0)
+  A.filter (\ci -> ci.quantity > 0.0)
     <<< map (\ci -> if ci.goods == g
                     then ci { quantity = ci.quantity - q }
                     else ci)
 
 
-getBuyCost :: MarketItem -> Quantity -> Int
+getBuyCost :: MarketItem -> Quantity -> Money
 getBuyCost item q = case item.priceAsk of Price p -> p * q
 
 
-getSellCost :: MarketItem -> Quantity -> Int
+getSellCost :: MarketItem -> Quantity -> Money
 getSellCost item q = case item.priceBid of Price p -> p * q
 
-buyGoods :: Money -> Ship -> City -> Goods -> Int -> Either String (Tuple3 Money Ship City)
+buyGoods :: Money -> Ship -> City -> Goods -> Quantity -> Either String (Tuple3 Money Ship City)
 buyGoods money ship city g q =
   case findMarketItem g city.market of
     Nothing -> Left "Market item is not found"
@@ -126,7 +124,7 @@ buyGoods money ship city g q =
           in Right (tuple3 (money - getBuyCost item q) (ship { cargo = newCargo }) (city { market = newMarket }))
         else Left "Not enough money"
 
-sellGoods :: Money -> Ship -> City -> Goods -> Int -> Either String (Tuple3 Money Ship City)
+sellGoods :: Money -> Ship -> City -> Goods -> Quantity -> Either String (Tuple3 Money Ship City)
 sellGoods money ship city g q =
   case find (\c -> c.goods == g && c.quantity >= q) ship.cargo of
     Nothing -> Left "No such cargo"

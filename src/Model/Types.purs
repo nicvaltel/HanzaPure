@@ -23,7 +23,7 @@ instance showShipType :: Show ShipType where
   show = genericShow
 
 -- Состояние корпуса
-type HullIntegrity = Int
+type HullIntegrity = Number
 
 -- Статусы корабля
 data ShipStatus = AtSea | InPort Port | UnderRepair
@@ -47,7 +47,7 @@ data Bid = Bid
 -- Ask (предложение) >= Bid (спрос)
 
 -- Цена с фантомным типом (Ask или Bid)
-newtype Price a = Price Int
+newtype Price a = Price Number
 
 instance eqPrice :: Eq (Price a) where
   eq (Price x) (Price y) = x == y
@@ -58,14 +58,14 @@ instance ordPrice :: Ord (Price a) where
 instance showPrice :: Show (Price a) where
   show (Price x) = show x
 
-type Stock = Int
-type Money = Int
-type Quantity = Int
+type Stock = Number
+type Money = Number
+type Quantity = Number
 
 -- Элемент груза
 type CargoItem =
   { goods :: Goods
-  , quantity :: Int
+  , quantity :: Number
   }
 
 -- Элемент рынка
@@ -84,23 +84,23 @@ instance showMarket :: Show Market where
 
 type ProductionSchema =
   { product :: Goods
-  , quantity :: Int
-  , ingridients :: Array (Tuple Goods Int)
+  , quantity :: Number
+  , ingridients :: Array (Tuple Goods Number)
   }
 
 -- Город
 type City =
   { port :: Port
   , market :: Market
-  , consumption :: Array (Tuple Goods Int)
+  , consumption :: Array (Tuple Goods Number)
   , productionSchemas :: Array ProductionSchema
   }
 
 -- Корабль
 type Ship =
   { type :: ShipType
-  , capacity :: Int
-  , crew :: Int
+  , capacity :: Number
+  , crew :: Number
   , speed :: Number
   , hullIntegrity :: HullIntegrity
   , cargo :: Array CargoItem
@@ -109,8 +109,8 @@ type Ship =
 
 -- Торговля
 data TradeAction
-  = Buy Goods Int
-  | Sell Goods Int
+  = Buy Goods Number
+  | Sell Goods Number
 
 data TradeResult
   = TradeSuccess City Market

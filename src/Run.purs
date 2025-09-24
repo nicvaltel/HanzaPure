@@ -19,10 +19,10 @@ runTest = do
   let myShip :: Ship 
       myShip = 
         { type : Snaika
-        , capacity : 100
-        , crew : 5
+        , capacity : 100.0
+        , crew : 5.0
         , speed : 0.0
-        , hullIntegrity : 100
+        , hullIntegrity : 100.0
         , cargo : []
         , status : InPort portLubeck
         }
@@ -30,21 +30,21 @@ runTest = do
   let lubeckMarket = Market 
            [
             { goods : Grain
-            , priceAsk : Price 120
-            , priceBid : Price 100
-            , stock : 30
+            , priceAsk : Price 120.0
+            , priceBid : Price 100.0
+            , stock : 30.0
             },
             { goods : Beer
-            , priceAsk : Price 100
-            , priceBid : Price 90
-            , stock : 10
+            , priceAsk : Price 100.0
+            , priceBid : Price 90.0
+            , stock : 10.0
             }]
   let lubeck :: City
       lubeck = 
           {
             port : portLubeck
           , market : lubeckMarket
-          , consumption : [Tuple Beer 2]
+          , consumption : [Tuple Beer 2.0]
           , productionSchemas : []
           }
 
