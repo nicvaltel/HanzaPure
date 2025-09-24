@@ -1,5 +1,5 @@
 module View.PrettyTable
-  ( status
+  ( tableStatus
   , tableCities
   , tableCity
   , tableShip
@@ -80,8 +80,8 @@ tableCities :: Array City -> String
 tableCities = foldl (\acc city -> acc <> tableCity city ) ""
 
 
-status :: GameState -> String
-status gs =
+tableStatus :: GameState -> String
+tableStatus gs =
   prettyMoney gs.money <> "\n" <>
   tableShip gs.ship <> "\n" <>
   tableCities gs.cities

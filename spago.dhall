@@ -14,6 +14,8 @@ to generate this file without the comments in this block.
 , dependencies = 
   [ "console"
   , "effect"
+  , "aff"
+  , "aff-promise"
   , "prelude"
   , "tuples"
   , "maybe"
@@ -23,8 +25,11 @@ to generate this file without the comments in this block.
   , "arrays"
   , "lists"
   , "strings"
+  , "stringutils"
   , "integers"
   , "unsafe-coerce"
+  , "refs"
+  , "nullable"
    ]
 , packages = ./packages.dhall
 , sources = [ "src/**/*.purs", "test/**/*.purs" ]
