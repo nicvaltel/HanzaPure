@@ -1,13 +1,16 @@
 module Run where
 
-import Prelude
 import Model.Economy
 import Model.Types
+import Prelude
+
+import Data.Array as A
+import Data.Maybe (fromMaybe)
+import Data.Tuple (Tuple(..))
 import Effect (Effect)
 import Effect.Console (log)
-import Data.Array as A
--- import Data.Tuple.Nested
-import Data.Tuple (Tuple(..))
+import Utils.Utils (undefined)
+import View.PrettyPrint (prettyCity, prettyShip)
 
 runTest :: Effect Unit
 runTest = do
@@ -46,12 +49,12 @@ runTest = do
           }
 
   log "Ship:"
-  log $ show myShip
+  log $ prettyShip myShip <> "\n"
 
-  log $ show lubeck
+  log $ prettyCity lubeck <> "\n"
+  
   log "simulateEconomyTick [lubeck]:"
-  let lubeck1 = A.head $ simulateEconomyTick [lubeck]
-  log $ show lubeck1
-
+  let lubeck1 = fromMaybe undefined $ A.head $ simulateEconomyTick [lubeck]
+  log $ prettyCity lubeck1 <> "\n"
   
   log "Done"

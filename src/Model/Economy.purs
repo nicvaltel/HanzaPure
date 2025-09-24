@@ -4,10 +4,6 @@ module Model.Economy
   , updateMarket
   , simulateCityTick
   , simulateEconomyTick
-  , prettyShip
-  , prettyCity
-  , prettyCities
-  , prettyMoney
   ) where
 
 import Data.Tuple.Nested
@@ -17,12 +13,11 @@ import Prelude
 import Data.Array ((:))
 import Data.Array as A
 import Data.Either (Either(..))
-import Data.Foldable (find, foldl)
+import Data.Foldable (find, foldl, sum)
 import Data.Int (toNumber, ceil)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.String as S
 import Data.Tuple (Tuple(..), snd)
-import Data.Foldable (sum)
 
 
 lookupAmount :: Goods -> Array (Tuple Goods Int) -> Int
@@ -33,9 +28,8 @@ updateMarket :: City -> City
 updateMarket city =
   city { market = newMarket }
   where
-    newMarket =
-      updateMarketByProduction city.productionSchemas
-        $ updateMarketByConsumption city.consumption city.market
+    newMarket = updateMarketByProduction city.productionSchemas $ 
+                updateMarketByConsumption city.consumption city.market
 
 updateMarketByConsumption :: Array (Tuple Goods Int) -> Market -> Market
 updateMarketByConsumption cons (Market items) =
@@ -63,8 +57,7 @@ updateMarketByProduction schemas (Market startItems) =
         Nothing -> items
 
     produceOne schema items = do
-      foldl step (Just []) items
-        <#> A.reverse
+      A.reverse <$> foldl step (Just []) items
       where
         step acc item =
           case acc of
@@ -145,46 +138,4 @@ sellGoods money ship city g q =
               newMarket = updateMarketItemInMarket newItem city.market
               newCargo = removeFromCargo g q ship.cargo
           in Right (tuple3 (money + getSellCost item q) (ship { cargo = newCargo }) (city { market = newMarket }))
-
-prettyCargo :: Array CargoItem -> String
-prettyCargo [] = "Empty"
-prettyCargo items =
-  S.joinWith ", " (map (\c -> show c.goods <> ": " <> show c.quantity) items)
-
-prettyShip :: Ship -> String
-prettyShip ship =
-  "Ship (" <> show ship.type <> ")\n"
-  <> "  Location: "
-  <> case ship.status of
-       AtSea -> "At sea"
-       UnderRepair -> "Under repair"
-       InPort p -> "In port " <> show p
-  <> "\n  Capacity: " <> show ship.capacity
-  <> " | Crew: " <> show ship.crew
-  <> " | Speed: " <> show ship.speed
-  <> "\n  Hull integrity: " <> show ship.hullIntegrity <> "%"
-  <> "\n  Cargo: " <> prettyCargo ship.cargo
-
-prettyMoney :: Money -> String
-prettyMoney m = "Money: " <> show m <> "$"
-
-prettyCity :: City -> String
-prettyCity city =
-  "City: " <> show city.port <> "\n"
-  <> "  Market:\n"
-  <> prettyMarket city.market
-  <> "\n  Consumption: " <> show city.consumption
-
-prettyMarket :: Market -> String
-prettyMarket (Market items) =
-  S.joinWith "\n" (map prettyItem items)
-  where
-    prettyItem i =
-      "    " <> show i.goods
-      <> " | Ask: " <> show i.priceAsk
-      <> " | Bid: " <> show i.priceBid
-      <> " | Stock: " <> show i.stock
-
-prettyCities :: Array City -> String
-prettyCities = S.joinWith "\n\n" <<< map prettyCity
 
