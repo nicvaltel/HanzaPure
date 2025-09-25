@@ -11,15 +11,33 @@ import Data.Show.Generic (genericShow)
 import Data.String (toLower)
 import Data.Tuple (Tuple)
 
-newtype Port = Port String
 
+data PortName = Lubeck | Hamburg | Bremen | Edinburgh | London | Riga | Oslo
+derive instance eqPortName :: Eq PortName
+derive instance genericPortName :: Generic PortName _
+instance showPortName :: Show PortName where
+  show = genericShow
+instance decodePortName :: DecodeJson PortName where
+  decodeJson json = do
+    obj <- decodeJson json
+    case toLower <$> obj of
+      Just "lubeck" -> pure Lubeck 
+      Just "hamburg" -> pure Hamburg 
+      Just "bremen" -> pure Bremen 
+      Just "edinburgh" -> pure Edinburgh 
+      Just "london" -> pure London 
+      Just "riga" -> pure Riga 
+      Just "oslo" -> pure Oslo
+      _ -> Left ( UnexpectedValue json)
+
+newtype Port = Port PortName
 derive instance eqPort :: Eq Port
 derive instance genericPort :: Generic Port _
 instance showPort :: Show Port where
-  show = case _ of Port s -> "(Port " <> s <> ")"
+  show = case _ of Port portName -> "(Port " <> show portName <> ")"
 instance decodePort :: DecodeJson Port where
   decodeJson json = do
-    obj <- decodeJson json
+    obj :: Maybe PortName <- decodeJson json
     case obj of
       Just portName -> pure (Port portName)
       _ -> Left (UnexpectedValue json)

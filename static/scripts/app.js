@@ -6194,14 +6194,14 @@
     return function(dictShowRecordFields) {
       var showRecordFields1 = showRecordFields(dictShowRecordFields);
       return function(dictShow) {
-        var show14 = show(dictShow);
+        var show15 = show(dictShow);
         return {
           showRecordFields: function(v) {
             return function(record) {
               var tail2 = showRecordFields1($$Proxy.value)(record);
               var key = reflectSymbol2($$Proxy.value);
               var focus = unsafeGet(key)(record);
-              return " " + (key + (": " + (show14(focus) + ("," + tail2))));
+              return " " + (key + (": " + (show15(focus) + ("," + tail2))));
             };
           }
         };
@@ -6211,13 +6211,13 @@
   var showRecordFieldsConsNil = function(dictIsSymbol) {
     var reflectSymbol2 = reflectSymbol(dictIsSymbol);
     return function(dictShow) {
-      var show14 = show(dictShow);
+      var show15 = show(dictShow);
       return {
         showRecordFields: function(v) {
           return function(record) {
             var key = reflectSymbol2($$Proxy.value);
             var focus = unsafeGet(key)(record);
-            return " " + (key + (": " + (show14(focus) + " ")));
+            return " " + (key + (": " + (show15(focus) + " ")));
           };
         }
       };
@@ -6345,7 +6345,7 @@
   var showEither = function(dictShow) {
     var show9 = show(dictShow);
     return function(dictShow1) {
-      var show14 = show(dictShow1);
+      var show15 = show(dictShow1);
       return {
         show: function(v) {
           if (v instanceof Left) {
@@ -6353,7 +6353,7 @@
           }
           ;
           if (v instanceof Right) {
-            return "(Right " + (show14(v.value0) + ")");
+            return "(Right " + (show15(v.value0) + ")");
           }
           ;
           throw new Error("Failed pattern match at Data.Either (line 173, column 1 - line 175, column 46): " + [v.constructor.name]);
@@ -6623,10 +6623,10 @@
   var showTuple = function(dictShow) {
     var show9 = show(dictShow);
     return function(dictShow1) {
-      var show14 = show(dictShow1);
+      var show15 = show(dictShow1);
       return {
         show: function(v) {
-          return "(Tuple " + (show9(v.value0) + (" " + (show14(v.value1) + ")")));
+          return "(Tuple " + (show9(v.value0) + (" " + (show15(v.value1) + ")")));
         }
       };
     };
@@ -9264,8 +9264,8 @@
   };
   var bind3 = /* @__PURE__ */ bind(bindEither);
   var decodeJson2 = /* @__PURE__ */ decodeJson(/* @__PURE__ */ decodeJsonMaybe(decodeJsonString));
-  var pure4 = /* @__PURE__ */ pure(applicativeEither);
   var map7 = /* @__PURE__ */ map(functorMaybe);
+  var pure4 = /* @__PURE__ */ pure(applicativeEither);
   var Cog = /* @__PURE__ */ function() {
     function Cog2() {
     }
@@ -9286,6 +9286,55 @@
     ;
     Crayer2.value = new Crayer2();
     return Crayer2;
+  }();
+  var Lubeck = /* @__PURE__ */ function() {
+    function Lubeck2() {
+    }
+    ;
+    Lubeck2.value = new Lubeck2();
+    return Lubeck2;
+  }();
+  var Hamburg = /* @__PURE__ */ function() {
+    function Hamburg2() {
+    }
+    ;
+    Hamburg2.value = new Hamburg2();
+    return Hamburg2;
+  }();
+  var Bremen = /* @__PURE__ */ function() {
+    function Bremen2() {
+    }
+    ;
+    Bremen2.value = new Bremen2();
+    return Bremen2;
+  }();
+  var Edinburgh = /* @__PURE__ */ function() {
+    function Edinburgh2() {
+    }
+    ;
+    Edinburgh2.value = new Edinburgh2();
+    return Edinburgh2;
+  }();
+  var London = /* @__PURE__ */ function() {
+    function London2() {
+    }
+    ;
+    London2.value = new London2();
+    return London2;
+  }();
+  var Riga = /* @__PURE__ */ function() {
+    function Riga2() {
+    }
+    ;
+    Riga2.value = new Riga2();
+    return Riga2;
+  }();
+  var Oslo = /* @__PURE__ */ function() {
+    function Oslo2() {
+    }
+    ;
+    Oslo2.value = new Oslo2();
+    return Oslo2;
   }();
   var AtSea = /* @__PURE__ */ function() {
     function AtSea2() {
@@ -9372,11 +9421,6 @@
       return show3(v);
     }
   };
-  var showPort = {
-    show: function(v) {
-      return "(Port " + (v + ")");
-    }
-  };
   var genericShipType = {
     to: function(x) {
       if (x instanceof Inl) {
@@ -9391,7 +9435,7 @@
         return Crayer.value;
       }
       ;
-      throw new Error("Failed pattern match at Model.Types (line 29, column 1 - line 29, column 54): " + [x.constructor.name]);
+      throw new Error("Failed pattern match at Model.Types (line 48, column 1 - line 48, column 54): " + [x.constructor.name]);
     },
     from: function(x) {
       if (x instanceof Cog) {
@@ -9406,7 +9450,7 @@
         return new Inr(new Inr(NoArguments.value));
       }
       ;
-      throw new Error("Failed pattern match at Model.Types (line 29, column 1 - line 29, column 54): " + [x.constructor.name]);
+      throw new Error("Failed pattern match at Model.Types (line 48, column 1 - line 48, column 54): " + [x.constructor.name]);
     }
   };
   var showShipType = {
@@ -9438,7 +9482,7 @@
         return UnderRepair.value;
       }
       ;
-      throw new Error("Failed pattern match at Model.Types (line 39, column 1 - line 39, column 58): " + [x.constructor.name]);
+      throw new Error("Failed pattern match at Model.Types (line 58, column 1 - line 58, column 58): " + [x.constructor.name]);
     },
     from: function(x) {
       if (x instanceof AtSea) {
@@ -9453,7 +9497,108 @@
         return new Inr(new Inr(NoArguments.value));
       }
       ;
-      throw new Error("Failed pattern match at Model.Types (line 39, column 1 - line 39, column 58): " + [x.constructor.name]);
+      throw new Error("Failed pattern match at Model.Types (line 58, column 1 - line 58, column 58): " + [x.constructor.name]);
+    }
+  };
+  var genericPortName = {
+    to: function(x) {
+      if (x instanceof Inl) {
+        return Lubeck.value;
+      }
+      ;
+      if (x instanceof Inr && x.value0 instanceof Inl) {
+        return Hamburg.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && x.value0.value0 instanceof Inl)) {
+        return Bremen.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && x.value0.value0.value0 instanceof Inl))) {
+        return Edinburgh.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && (x.value0.value0.value0 instanceof Inr && x.value0.value0.value0.value0 instanceof Inl)))) {
+        return London.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && (x.value0.value0.value0 instanceof Inr && (x.value0.value0.value0.value0 instanceof Inr && x.value0.value0.value0.value0.value0 instanceof Inl))))) {
+        return Riga.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && (x.value0.value0.value0 instanceof Inr && (x.value0.value0.value0.value0 instanceof Inr && x.value0.value0.value0.value0.value0 instanceof Inr))))) {
+        return Oslo.value;
+      }
+      ;
+      throw new Error("Failed pattern match at Model.Types (line 17, column 1 - line 17, column 54): " + [x.constructor.name]);
+    },
+    from: function(x) {
+      if (x instanceof Lubeck) {
+        return new Inl(NoArguments.value);
+      }
+      ;
+      if (x instanceof Hamburg) {
+        return new Inr(new Inl(NoArguments.value));
+      }
+      ;
+      if (x instanceof Bremen) {
+        return new Inr(new Inr(new Inl(NoArguments.value)));
+      }
+      ;
+      if (x instanceof Edinburgh) {
+        return new Inr(new Inr(new Inr(new Inl(NoArguments.value))));
+      }
+      ;
+      if (x instanceof London) {
+        return new Inr(new Inr(new Inr(new Inr(new Inl(NoArguments.value)))));
+      }
+      ;
+      if (x instanceof Riga) {
+        return new Inr(new Inr(new Inr(new Inr(new Inr(new Inl(NoArguments.value))))));
+      }
+      ;
+      if (x instanceof Oslo) {
+        return new Inr(new Inr(new Inr(new Inr(new Inr(new Inr(NoArguments.value))))));
+      }
+      ;
+      throw new Error("Failed pattern match at Model.Types (line 17, column 1 - line 17, column 54): " + [x.constructor.name]);
+    }
+  };
+  var showPortName = {
+    show: /* @__PURE__ */ genericShow(genericPortName)(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Lubeck";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Hamburg";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Bremen";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Edinburgh";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "London";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Riga";
+      }
+    }))(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Oslo";
+      }
+    }))))))))
+  };
+  var show12 = /* @__PURE__ */ show(showPortName);
+  var showPort = {
+    show: function(v) {
+      return "(Port " + (show12(v) + ")");
     }
   };
   var showShipStatus = {
@@ -9513,7 +9658,7 @@
         return Wine.value;
       }
       ;
-      throw new Error("Failed pattern match at Model.Types (line 46, column 1 - line 46, column 48): " + [x.constructor.name]);
+      throw new Error("Failed pattern match at Model.Types (line 65, column 1 - line 65, column 48): " + [x.constructor.name]);
     },
     from: function(x) {
       if (x instanceof Grain) {
@@ -9548,7 +9693,7 @@
         return new Inr(new Inr(new Inr(new Inr(new Inr(new Inr(new Inr(NoArguments.value)))))));
       }
       ;
-      throw new Error("Failed pattern match at Model.Types (line 46, column 1 - line 46, column 48): " + [x.constructor.name]);
+      throw new Error("Failed pattern match at Model.Types (line 65, column 1 - line 65, column 48): " + [x.constructor.name]);
     }
   };
   var showGoods = {
@@ -9593,10 +9738,46 @@
       }
     }))
   };
+  var eqPortName = {
+    eq: function(x) {
+      return function(y) {
+        if (x instanceof Lubeck && y instanceof Lubeck) {
+          return true;
+        }
+        ;
+        if (x instanceof Hamburg && y instanceof Hamburg) {
+          return true;
+        }
+        ;
+        if (x instanceof Bremen && y instanceof Bremen) {
+          return true;
+        }
+        ;
+        if (x instanceof Edinburgh && y instanceof Edinburgh) {
+          return true;
+        }
+        ;
+        if (x instanceof London && y instanceof London) {
+          return true;
+        }
+        ;
+        if (x instanceof Riga && y instanceof Riga) {
+          return true;
+        }
+        ;
+        if (x instanceof Oslo && y instanceof Oslo) {
+          return true;
+        }
+        ;
+        return false;
+      };
+    }
+  };
+  var eq12 = /* @__PURE__ */ eq(eqPortName);
   var eqPort = {
     eq: function(x) {
       return function(y) {
-        return x === y;
+        return eq12(x)(y);
       };
     }
   };
@@ -9639,11 +9820,48 @@
       };
     }
   };
-  var decodePort = {
+  var decodePortName = {
     decodeJson: function(json) {
       return bind3(decodeJson2(json))(function(obj) {
-        if (obj instanceof Just) {
-          return pure4(obj.value0);
+        var v = map7(toLower)(obj);
+        if (v instanceof Just && v.value0 === "lubeck") {
+          return pure4(Lubeck.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "hamburg") {
+          return pure4(Hamburg.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "bremen") {
+          return pure4(Bremen.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "edinburgh") {
+          return pure4(Edinburgh.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "london") {
+          return pure4(London.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "riga") {
+          return pure4(Riga.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "oslo") {
+          return pure4(Oslo.value);
+        }
+        ;
+        return new Left(new UnexpectedValue(json));
+      });
+    }
+  };
+  var decodeJson1 = /* @__PURE__ */ decodeJson(/* @__PURE__ */ decodeJsonMaybe(decodePortName));
+  var decodePort = {
+    decodeJson: function(json) {
+      return bind3(decodeJson1(json))(function(v) {
+        if (v instanceof Just) {
+          return pure4(v.value0);
         }
         ;
         return new Left(new UnexpectedValue(json));
@@ -10403,15 +10621,15 @@
   // output/View.PrettyTable/index.js
   var map9 = /* @__PURE__ */ map(functorArray);
   var show7 = /* @__PURE__ */ show(showGoods);
-  var show12 = /* @__PURE__ */ show(showPrice);
+  var show13 = /* @__PURE__ */ show(showPrice);
   var show22 = /* @__PURE__ */ show(showNumber);
   var show32 = /* @__PURE__ */ show(showPort);
   var show42 = /* @__PURE__ */ show(/* @__PURE__ */ showArray(/* @__PURE__ */ showTuple(showGoods)(showNumber)));
-  var show52 = /* @__PURE__ */ show(showString);
+  var show52 = /* @__PURE__ */ show(showPortName);
   var show62 = /* @__PURE__ */ show(showShipType);
   var tableMarket = function(v) {
     var values2 = map9(function(i) {
-      return [show7(i.goods), show12(i.priceAsk), show12(i.priceBid), show22(i.stock)];
+      return [show7(i.goods), show13(i.priceAsk), show13(i.priceBid), show22(i.stock)];
     })(v);
     var headers = ["Goods", "Ask", "Bid", "Stock"];
     return _table(cons(headers)(values2));
@@ -10494,7 +10712,7 @@
       return "product";
     }
   })(showRecordFieldsConsNil2)(showGoods))(showArray2)))))(showPort))(showMarket))(showArray2)))));
-  var show13 = /* @__PURE__ */ show(/* @__PURE__ */ showTuple2(/* @__PURE__ */ showRecord2(/* @__PURE__ */ showRecordFieldsCons({
+  var show14 = /* @__PURE__ */ show(/* @__PURE__ */ showTuple2(/* @__PURE__ */ showRecord2(/* @__PURE__ */ showRecordFieldsCons({
     reflectSymbol: function() {
       return "capacity";
     }
@@ -10557,10 +10775,10 @@
         goods: Grain.value,
         quantity: 40
       }],
-      status: new InPort("Lubeck")
+      status: new InPort(Lubeck.value)
     };
     var city2 = {
-      port: "Hamburg",
+      port: Hamburg.value,
       market: [{
         goods: Grain.value,
         priceAsk: 90,
@@ -10576,7 +10794,7 @@
       productionSchemas: productionSchemas2
     };
     var city1 = {
-      port: "Lubeck",
+      port: Lubeck.value,
       market: [{
         goods: Grain.value,
         priceAsk: 100,
@@ -10620,36 +10838,36 @@
             return write(v.value0)(ref)();
           }
           ;
-          throw new Error("Failed pattern match at Run (line 40, column 7 - line 42, column 43): " + [v.constructor.name]);
+          throw new Error("Failed pattern match at Run (line 34, column 7 - line 36, column 43): " + [v.constructor.name]);
         }
         ;
         if (btn instanceof SellBtn) {
           var v = sell(btn.value0.goods)(btn.value0.quantity)(st);
           if (v instanceof Left) {
-            return logMessage("Error: " + show13(v.value0))();
+            return logMessage("Error: " + show14(v.value0))();
           }
           ;
           if (v instanceof Right) {
             return write(v.value0)(ref)();
           }
           ;
-          throw new Error("Failed pattern match at Run (line 44, column 7 - line 46, column 43): " + [v.constructor.name]);
+          throw new Error("Failed pattern match at Run (line 38, column 7 - line 40, column 43): " + [v.constructor.name]);
         }
         ;
         if (btn instanceof GotoBtn) {
           var v = $$goto(btn.value0)(st);
           if (v instanceof Left) {
-            return logMessage("Error: " + show13(v.value0))();
+            return logMessage("Error: " + show14(v.value0))();
           }
           ;
           if (v instanceof Right) {
             return write(v.value0)(ref)();
           }
           ;
-          throw new Error("Failed pattern match at Run (line 48, column 7 - line 50, column 43): " + [v.constructor.name]);
+          throw new Error("Failed pattern match at Run (line 42, column 7 - line 44, column 43): " + [v.constructor.name]);
         }
         ;
-        throw new Error("Failed pattern match at Run (line 33, column 3 - line 50, column 43): " + [btn.constructor.name]);
+        throw new Error("Failed pattern match at Run (line 27, column 3 - line 44, column 43): " + [btn.constructor.name]);
       };
     };
   };
@@ -10665,7 +10883,7 @@
             return liftEffect3(logMessage("Error Button: " + show33(eitherBtn.value0)));
           }
           ;
-          throw new Error("Failed pattern match at Run (line 58, column 3 - line 60, column 71): " + [eitherBtn.constructor.name]);
+          throw new Error("Failed pattern match at Run (line 52, column 3 - line 54, column 71): " + [eitherBtn.constructor.name]);
         }())(function() {
           return gameLoop(refGs);
         });

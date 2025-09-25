@@ -77,10 +77,10 @@ initState =
   where
     
     port1 :: Port
-    port1 = Port "Lubeck"
+    port1 = Port Lubeck
 
     port2 :: Port
-    port2 = Port "Hamburg"
+    port2 = Port Hamburg
 
     productionSchemas1 :: Array ProductionSchema
     productionSchemas1 = [{ product : Beer, quantity : 3.0, ingridients : [Tuple Grain 4.0] }]
