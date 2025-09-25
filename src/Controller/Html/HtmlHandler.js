@@ -38,3 +38,15 @@ function resolvePaiload(btn){
   }
   return payload
 }
+
+
+export const _printLogMessage = function(msg){
+  return function(){
+    const div = document.getElementById("logBox");
+    const p = document.createElement("p");
+    p.textContent += msg;
+    div.append(p);
+    div.scrollTop = div.scrollHeight;
+    // div.scrollTop = div.scrollHeight;
+  }
+}

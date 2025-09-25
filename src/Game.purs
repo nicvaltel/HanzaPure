@@ -4,6 +4,7 @@ module Game where
 import Model.Types
 import Prelude
 
+import Adapter.Html.HtmlHandler (logMessage)
 import Adapter.Html.HtmlHandler as HtmlHandler
 import Controller.Html.BrowserPrompt (prompt)
 import Data.Either (Either(..))
@@ -53,7 +54,7 @@ loopConsole ref = do
 gameLoop ::  Ref.Ref GameState -> Aff Unit
 gameLoop refGs = do
   s <- HtmlHandler.waitForClick
-  liftEffect $ log $ "PRESSED: " <> show s
+  liftEffect $ logMessage $ "PRESSED: " <> show s
   -- liftEffect $ HtmlHandler.printGameMessage $ show newGs
   let newGs = refGs
   gameLoop newGs
@@ -61,8 +62,8 @@ gameLoop refGs = do
 runGame :: Effect Unit
 runGame = do
   ref <- Ref.new initState
-  log "Welcome to Hanza's Wind Economy Simulator!"
-  log "Use `status`, `buy grain 10` and so on.\n"
+  logMessage "Welcome to Hanza's Wind Economy Simulator!"
+  logMessage "Use `status`, `buy grain 10` and so on.\n"
   launchAff_ $  gameLoop ref
   -- loopConsole ref
 
@@ -81,18 +82,18 @@ handleCommand ref input = do
   st <- Ref.read ref
   case words input of
     ["status"] -> do
-      log (tableStatus st)
+      logMessage (tableStatus st)
 
     ["buy", gStr, qtyStr] -> do
       case parseGoods gStr, fromString qtyStr of
         Just g, Just qty ->
           case Com.buy g (toNumber qty) st of
-            Left err -> log ("Error: " <> show err)
+            Left err -> logMessage ("Error: " <> show err)
             Right newSt ->
               Ref.write newSt ref 
-        _, _ -> log "Usage: buy <goods> <qty>"
+        _, _ -> logMessage "Usage: buy <goods> <qty>"
 
-    _ -> log "Unknown command"
+    _ -> logMessage "Unknown command"
 
 
 

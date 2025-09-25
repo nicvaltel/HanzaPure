@@ -26,11 +26,20 @@
       payload.goods = goods;
       payload.quantity = qty;
     } else if (btn.id == "gotoBtn") {
-      const port = document.getElementById("portInput").value.trim();
+      const port = document.getElementById("gotoPortInput").value.trim();
       payload.port = port;
     }
     return payload;
   }
+  var _printLogMessage = function(msg) {
+    return function() {
+      const div2 = document.getElementById("logBox");
+      const p = document.createElement("p");
+      p.textContent += msg;
+      div2.append(p);
+      div2.scrollTop = div2.scrollHeight;
+    };
+  };
 
   // output/Control.Semigroupoid/index.js
   var semigroupoidFn = {
@@ -2114,10 +2123,10 @@
   var identity4 = /* @__PURE__ */ identity(categoryFn);
   var parTraverse_ = function(dictParallel) {
     var sequential2 = sequential(dictParallel);
-    var traverse_2 = traverse_(dictParallel.Applicative1());
+    var traverse_3 = traverse_(dictParallel.Applicative1());
     var parallel2 = parallel(dictParallel);
     return function(dictFoldable) {
-      var traverse_1 = traverse_2(dictFoldable);
+      var traverse_1 = traverse_3(dictFoldable);
       return function(f) {
         var $48 = traverse_1(function($50) {
           return parallel2(f($50));
@@ -3004,6 +3013,11 @@
   var hasCodePointAt = typeof String.prototype.codePointAt === "function";
 
   // output/Data.String.Common/foreign.js
+  var split = function(sep) {
+    return function(s) {
+      return s.split(sep);
+    };
+  };
   var toLower = function(s) {
     return s.toLowerCase();
   };
@@ -3632,10 +3646,27 @@
     return _jsonParser(Left.create, Right.create, j);
   };
 
+  // output/Effect.Console/foreign.js
+  var log2 = function(s) {
+    return function() {
+      console.log(s);
+    };
+  };
+
+  // output/Options.Applicative.Internal.Utils/index.js
+  var lines = function(v) {
+    if (v === "") {
+      return [];
+    }
+    ;
+    return split("\n")(v);
+  };
+
   // output/Adapter.Html.HtmlHandler/index.js
   var pure6 = /* @__PURE__ */ pure(applicativeAff);
   var decodeJson4 = /* @__PURE__ */ decodeJson(decodePayload);
   var show3 = /* @__PURE__ */ show(showJsonDecodeError);
+  var traverse_2 = /* @__PURE__ */ traverse_(applicativeEffect)(foldableArray);
   var waitForClick = /* @__PURE__ */ bind(bindAff)(/* @__PURE__ */ toAffE(_waitForClick))(function(jsonString) {
     var v = jsonParser(jsonString);
     if (v instanceof Left) {
@@ -3652,16 +3683,15 @@
         return pure6(new Right(v1.value0));
       }
       ;
-      throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 25, column 19 - line 27, column 44): " + [v1.constructor.name]);
+      throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 29, column 19 - line 31, column 44): " + [v1.constructor.name]);
     }
     ;
-    throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 23, column 3 - line 27, column 44): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 27, column 3 - line 31, column 44): " + [v.constructor.name]);
   });
-
-  // output/Effect.Console/foreign.js
-  var log2 = function(s) {
-    return function() {
-      console.log(s);
+  var logMessage = function(msg) {
+    return function __do2() {
+      log2(msg)();
+      return traverse_2(_printLogMessage)(lines(msg))();
     };
   };
 
@@ -3737,15 +3767,15 @@
   }();
   var gameLoop = function(refGs) {
     return bind1(waitForClick)(function(s) {
-      return discard22(liftEffect3(log2("PRESSED: " + show12(s))))(function() {
+      return discard22(liftEffect3(logMessage("PRESSED: " + show12(s))))(function() {
         return gameLoop(refGs);
       });
     });
   };
   var runGame = function __do() {
     var ref = $$new(initState)();
-    log2("Welcome to Hanza's Wind Economy Simulator!")();
-    log2("Use `status`, `buy grain 10` and so on.\n")();
+    logMessage("Welcome to Hanza's Wind Economy Simulator!")();
+    logMessage("Use `status`, `buy grain 10` and so on.\n")();
     return launchAff_(gameLoop(ref))();
   };
 
