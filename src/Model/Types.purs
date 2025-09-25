@@ -4,43 +4,38 @@ import Prelude
 
 import Data.Argonaut (JsonDecodeError(..), decodeJson)
 import Data.Argonaut.Decode.Class (class DecodeJson)
+import Data.Bounded.Generic (genericBottom, genericTop)
 import Data.Either (Either(..))
+import Data.Enum (class Enum)
+import Data.Enum.Generic (genericSucc, genericPred)
 import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe(..))
 import Data.Show.Generic (genericShow)
 import Data.String (toLower)
 import Data.Tuple (Tuple)
+import Utils.Utils (parseBoundedObject)
 
 
-data PortName = Lubeck | Hamburg | Bremen | Edinburgh | London | Riga | Oslo
-derive instance eqPortName :: Eq PortName
-derive instance genericPortName :: Generic PortName _
-instance showPortName :: Show PortName where
-  show = genericShow
-instance decodePortName :: DecodeJson PortName where
-  decodeJson json = do
-    obj <- decodeJson json
-    case toLower <$> obj of
-      Just "lubeck" -> pure Lubeck 
-      Just "hamburg" -> pure Hamburg 
-      Just "bremen" -> pure Bremen 
-      Just "edinburgh" -> pure Edinburgh 
-      Just "london" -> pure London 
-      Just "riga" -> pure Riga 
-      Just "oslo" -> pure Oslo
-      _ -> Left ( UnexpectedValue json)
-
-newtype Port = Port PortName
+data Port = Lubeck | Hamburg | Bremen | Edinburgh | London | Riga | Oslo
 derive instance eqPort :: Eq Port
+
+derive instance ordPort :: Ord Port
 derive instance genericPort :: Generic Port _
 instance showPort :: Show Port where
-  show = case _ of Port portName -> "(Port " <> show portName <> ")"
+  show = genericShow
+instance boundedPort :: Bounded Port where
+  top = genericTop
+  bottom = genericBottom
+instance enumPort :: Enum Port where
+  succ = genericSucc
+  pred = genericPred
 instance decodePort :: DecodeJson Port where
   decodeJson json = do
-    obj :: Maybe PortName <- decodeJson json
-    case obj of
-      Just portName -> pure (Port portName)
-      _ -> Left (UnexpectedValue json)
+    obj <- decodeJson json
+    case parseBoundedObject <$> obj of
+      Just (Just port) -> pure port
+      _ -> Left ( UnexpectedValue json)
+
 
 -- Типы кораблей
 data ShipType = Cog | Snaika | Crayer
@@ -66,19 +61,19 @@ derive instance eqGoods :: Eq Goods
 derive instance ordGoods :: Ord Goods
 instance showGoods :: Show Goods where
   show = genericShow
+instance boundedGoods :: Bounded Goods where
+  top = genericTop
+  bottom = genericBottom
+instance enumGoods :: Enum Goods where
+  succ = genericSucc
+  pred = genericPred
 instance decodeGoods :: DecodeJson Goods where
   decodeJson json = do
     obj <- decodeJson json
-    case toLower <$> obj of
-      Just "grain" -> pure Grain
-      Just "beer" -> pure Beer
-      Just "cloth" -> pure Cloth
-      Just "salt" -> pure Salt 
-      Just "iron" -> pure Iron 
-      Just "fish" -> pure Fish 
-      Just "honey" -> pure Honey 
-      Just "wine" -> pure Wine
-      _ -> Left (UnexpectedValue json)
+    case parseBoundedObject <$> obj of
+      Just (Just goods) -> pure goods
+      _ -> Left ( UnexpectedValue json)
+
 
 -- Покупка/продажа
 -- Фантомные метки (эмулируют Ask/Bid на уровне типов)

@@ -46,7 +46,7 @@ tableShip ship =
         case st of
           AtSea       -> "At sea"
           UnderRepair -> "Under repair"
-          InPort (Port p)    -> "In port " <> show p
+          InPort port    -> "In port " <> show port
   in 
   "=== Ship ===\n" <>
   _table(headers : values) <>
