@@ -2,22 +2,34 @@
   // output/Adapter.Html.HtmlHandler/foreign.js
   function _waitForClick() {
     return new Promise((resolve) => {
-      const BUTTONS_NAMES = ["statusBtn", "buyBtn"];
+      const BUTTONS_NAMES = ["statusBtn", "tickBtn", "buyBtn", "sellBtn", "gotoBtn"];
       const buttons = BUTTONS_NAMES.map((btnName) => document.getElementById(btnName));
       const handlers = buttons.map((btn) => () => cleanup(btn));
       function cleanup(btn) {
         buttons.forEach((b, i) => b.removeEventListener("click", handlers[i]));
-        const payload = { button: btn.id };
-        if (btn.id === "buyBtn") {
-          const goods = document.getElementById("goodsInput").value.trim();
-          const qty = document.getElementById("qtyInput").value.trim();
-          payload.goods = goods;
-          payload.quantity = qty;
-        }
+        const payload = resolvePaiload(btn);
         resolve(JSON.stringify(payload));
       }
       buttons.forEach((btn, i) => btn.addEventListener("click", handlers[i]));
     });
+  }
+  function resolvePaiload(btn) {
+    const payload = { button: btn.id };
+    if (btn.id === "buyBtn") {
+      const goods = document.getElementById("buyGoodsInput").value.trim();
+      const qty = document.getElementById("buyQtyInput").valueAsNumber;
+      payload.goods = goods;
+      payload.quantity = qty;
+    } else if (btn.id === "sellBtn") {
+      const goods = document.getElementById("sellGoodsInput").value.trim();
+      const qty = document.getElementById("sellQtyInput").valueAsNumber;
+      payload.goods = goods;
+      payload.quantity = qty;
+    } else if (btn.id == "gotoBtn") {
+      const port = document.getElementById("portInput").value.trim();
+      payload.port = port;
+    }
+    return payload;
   }
 
   // output/Control.Semigroupoid/index.js
@@ -69,6 +81,15 @@
   // output/Data.Unit/foreign.js
   var unit = void 0;
 
+  // output/Type.Proxy/index.js
+  var $$Proxy = /* @__PURE__ */ function() {
+    function $$Proxy2() {
+    }
+    ;
+    $$Proxy2.value = new $$Proxy2();
+    return $$Proxy2;
+  }();
+
   // output/Data.Functor/index.js
   var map = function(dict) {
     return dict.map;
@@ -90,10 +111,10 @@
   };
   var applySecond = function(dictApply) {
     var apply1 = apply(dictApply);
-    var map6 = map(dictApply.Functor0());
+    var map7 = map(dictApply.Functor0());
     return function(a) {
       return function(b) {
-        return apply1(map6($$const(identity2))(a))(b);
+        return apply1(map7($$const(identity2))(a))(b);
       };
     };
   };
@@ -104,10 +125,10 @@
   };
   var liftA1 = function(dictApplicative) {
     var apply2 = apply(dictApplicative.Apply0());
-    var pure12 = pure(dictApplicative);
+    var pure1 = pure(dictApplicative);
     return function(f) {
       return function(a) {
-        return apply2(pure12(f))(a);
+        return apply2(pure1(f))(a);
       };
     };
   };
@@ -149,7 +170,33 @@
     };
   }
 
+  // output/Data.Semigroup/foreign.js
+  var concatArray = function(xs) {
+    return function(ys) {
+      if (xs.length === 0)
+        return ys;
+      if (ys.length === 0)
+        return xs;
+      return xs.concat(ys);
+    };
+  };
+
+  // output/Data.Symbol/index.js
+  var reflectSymbol = function(dict) {
+    return dict.reflectSymbol;
+  };
+
+  // output/Record.Unsafe/foreign.js
+  var unsafeGet = function(label) {
+    return function(rec) {
+      return rec[label];
+    };
+  };
+
   // output/Data.Semigroup/index.js
+  var semigroupArray = {
+    append: concatArray
+  };
   var append = function(dict) {
     return dict.append;
   };
@@ -168,6 +215,10 @@
   // output/Data.Show/foreign.js
   var showIntImpl = function(n) {
     return n.toString();
+  };
+  var showNumberImpl = function(n) {
+    var str = n.toString();
+    return isNaN(str + ".0") ? str : str + ".0";
   };
   var showStringImpl = function(s) {
     var l = s.length;
@@ -205,11 +256,95 @@
   var showString = {
     show: showStringImpl
   };
+  var showRecordFields = function(dict) {
+    return dict.showRecordFields;
+  };
+  var showRecord = function() {
+    return function() {
+      return function(dictShowRecordFields) {
+        var showRecordFields1 = showRecordFields(dictShowRecordFields);
+        return {
+          show: function(record) {
+            return "{" + (showRecordFields1($$Proxy.value)(record) + "}");
+          }
+        };
+      };
+    };
+  };
+  var showNumber = {
+    show: showNumberImpl
+  };
   var showInt = {
     show: showIntImpl
   };
   var show = function(dict) {
     return dict.show;
+  };
+  var showRecordFieldsCons = function(dictIsSymbol) {
+    var reflectSymbol2 = reflectSymbol(dictIsSymbol);
+    return function(dictShowRecordFields) {
+      var showRecordFields1 = showRecordFields(dictShowRecordFields);
+      return function(dictShow) {
+        var show13 = show(dictShow);
+        return {
+          showRecordFields: function(v) {
+            return function(record) {
+              var tail2 = showRecordFields1($$Proxy.value)(record);
+              var key = reflectSymbol2($$Proxy.value);
+              var focus = unsafeGet(key)(record);
+              return " " + (key + (": " + (show13(focus) + ("," + tail2))));
+            };
+          }
+        };
+      };
+    };
+  };
+  var showRecordFieldsConsNil = function(dictIsSymbol) {
+    var reflectSymbol2 = reflectSymbol(dictIsSymbol);
+    return function(dictShow) {
+      var show13 = show(dictShow);
+      return {
+        showRecordFields: function(v) {
+          return function(record) {
+            var key = reflectSymbol2($$Proxy.value);
+            var focus = unsafeGet(key)(record);
+            return " " + (key + (": " + (show13(focus) + " ")));
+          };
+        }
+      };
+    };
+  };
+
+  // output/Data.Generic.Rep/index.js
+  var Inl = /* @__PURE__ */ function() {
+    function Inl2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    Inl2.create = function(value0) {
+      return new Inl2(value0);
+    };
+    return Inl2;
+  }();
+  var Inr = /* @__PURE__ */ function() {
+    function Inr2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    Inr2.create = function(value0) {
+      return new Inr2(value0);
+    };
+    return Inr2;
+  }();
+  var NoArguments = /* @__PURE__ */ function() {
+    function NoArguments2() {
+    }
+    ;
+    NoArguments2.value = new NoArguments2();
+    return NoArguments2;
+  }();
+  var from = function(dict) {
+    return dict.from;
   };
 
   // output/Data.Maybe/index.js
@@ -230,22 +365,6 @@
     };
     return Just2;
   }();
-  var showMaybe = function(dictShow) {
-    var show4 = show(dictShow);
-    return {
-      show: function(v) {
-        if (v instanceof Just) {
-          return "(Just " + (show4(v.value0) + ")");
-        }
-        ;
-        if (v instanceof Nothing) {
-          return "Nothing";
-        }
-        ;
-        throw new Error("Failed pattern match at Data.Maybe (line 223, column 1 - line 225, column 28): " + [v.constructor.name]);
-      }
-    };
-  };
   var maybe = function(v) {
     return function(v1) {
       return function(v2) {
@@ -260,6 +379,17 @@
         throw new Error("Failed pattern match at Data.Maybe (line 237, column 1 - line 237, column 51): " + [v.constructor.name, v1.constructor.name, v2.constructor.name]);
       };
     };
+  };
+  var functorMaybe = {
+    map: function(v) {
+      return function(v1) {
+        if (v1 instanceof Just) {
+          return new Just(v(v1.value0));
+        }
+        ;
+        return Nothing.value;
+      };
+    }
   };
 
   // output/Data.Either/index.js
@@ -286,7 +416,7 @@
   var showEither = function(dictShow) {
     var show4 = show(dictShow);
     return function(dictShow1) {
-      var show14 = show(dictShow1);
+      var show13 = show(dictShow1);
       return {
         show: function(v) {
           if (v instanceof Left) {
@@ -294,7 +424,7 @@
           }
           ;
           if (v instanceof Right) {
-            return "(Right " + (show14(v.value0) + ")");
+            return "(Right " + (show13(v.value0) + ")");
           }
           ;
           throw new Error("Failed pattern match at Data.Either (line 173, column 1 - line 175, column 46): " + [v.constructor.name]);
@@ -393,13 +523,13 @@
 
   // output/Control.Monad/index.js
   var ap = function(dictMonad) {
-    var bind4 = bind(dictMonad.Bind1());
-    var pure5 = pure(dictMonad.Applicative0());
+    var bind5 = bind(dictMonad.Bind1());
+    var pure7 = pure(dictMonad.Applicative0());
     return function(f) {
       return function(a) {
-        return bind4(f)(function(f$prime) {
-          return bind4(a)(function(a$prime) {
-            return pure5(f$prime(a$prime));
+        return bind5(f)(function(f$prime) {
+          return bind5(a)(function(a$prime) {
+            return pure7(f$prime(a$prime));
           });
         });
       };
@@ -584,13 +714,13 @@
     };
   };
   var bindExceptT = function(dictMonad) {
-    var bind4 = bind(dictMonad.Bind1());
-    var pure5 = pure(dictMonad.Applicative0());
+    var bind5 = bind(dictMonad.Bind1());
+    var pure7 = pure(dictMonad.Applicative0());
     return {
       bind: function(v) {
         return function(k) {
-          return bind4(v)(either(function($187) {
-            return pure5(Left.create($187));
+          return bind5(v)(either(function($187) {
+            return pure7(Left.create($187));
           })(function(a) {
             var v1 = k(a);
             return v1;
@@ -639,28 +769,28 @@
     };
   };
   var altExceptT = function(dictSemigroup) {
-    var append2 = append(dictSemigroup);
+    var append3 = append(dictSemigroup);
     return function(dictMonad) {
       var Bind1 = dictMonad.Bind1();
-      var bind4 = bind(Bind1);
-      var pure5 = pure(dictMonad.Applicative0());
+      var bind5 = bind(Bind1);
+      var pure7 = pure(dictMonad.Applicative0());
       var functorExceptT1 = functorExceptT(Bind1.Apply0().Functor0());
       return {
         alt: function(v) {
           return function(v1) {
-            return bind4(v)(function(rm) {
+            return bind5(v)(function(rm) {
               if (rm instanceof Right) {
-                return pure5(new Right(rm.value0));
+                return pure7(new Right(rm.value0));
               }
               ;
               if (rm instanceof Left) {
-                return bind4(v1)(function(rn) {
+                return bind5(v1)(function(rn) {
                   if (rn instanceof Right) {
-                    return pure5(new Right(rn.value0));
+                    return pure7(new Right(rn.value0));
                   }
                   ;
                   if (rn instanceof Left) {
-                    return pure5(new Left(append2(rm.value0)(rn.value0)));
+                    return pure7(new Left(append3(rm.value0)(rn.value0)));
                   }
                   ;
                   throw new Error("Failed pattern match at Control.Monad.Except.Trans (line 86, column 9 - line 88, column 49): " + [rn.constructor.name]);
@@ -766,13 +896,13 @@
   };
   var traverse_ = function(dictApplicative) {
     var applySecond2 = applySecond(dictApplicative.Apply0());
-    var pure5 = pure(dictApplicative);
+    var pure7 = pure(dictApplicative);
     return function(dictFoldable) {
       var foldr22 = foldr(dictFoldable);
       return function(f) {
         return foldr22(function($454) {
           return applySecond2(f($454));
-        })(pure5(unit));
+        })(pure7(unit));
       };
     };
   };
@@ -782,12 +912,12 @@
   var foldMapDefaultR = function(dictFoldable) {
     var foldr22 = foldr(dictFoldable);
     return function(dictMonoid) {
-      var append2 = append(dictMonoid.Semigroup0());
+      var append3 = append(dictMonoid.Semigroup0());
       var mempty3 = mempty(dictMonoid);
       return function(f) {
         return foldr22(function(x) {
           return function(acc) {
-            return append2(f(x))(acc);
+            return append3(f(x))(acc);
           };
         })(mempty3);
       };
@@ -824,23 +954,23 @@
       };
     }
     return function(apply2) {
-      return function(map6) {
-        return function(pure5) {
+      return function(map7) {
+        return function(pure7) {
           return function(f) {
             return function(array) {
               function go(bot, top2) {
                 switch (top2 - bot) {
                   case 0:
-                    return pure5([]);
+                    return pure7([]);
                   case 1:
-                    return map6(array1)(f(array[bot]));
+                    return map7(array1)(f(array[bot]));
                   case 2:
-                    return apply2(map6(array2)(f(array[bot])))(f(array[bot + 1]));
+                    return apply2(map7(array2)(f(array[bot])))(f(array[bot + 1]));
                   case 3:
-                    return apply2(apply2(map6(array3)(f(array[bot])))(f(array[bot + 1])))(f(array[bot + 2]));
+                    return apply2(apply2(map7(array3)(f(array[bot])))(f(array[bot + 1])))(f(array[bot + 2]));
                   default:
                     var pivot = bot + Math.floor((top2 - bot) / 4) * 2;
-                    return apply2(map6(concat2)(go(bot, pivot)))(go(pivot, top2));
+                    return apply2(map7(concat2)(go(bot, pivot)))(go(pivot, top2));
                 }
               }
               return go(0, array.length);
@@ -1042,11 +1172,11 @@
       return go;
     },
     foldMap: function(dictMonoid) {
-      var append2 = append(dictMonoid.Semigroup0());
+      var append22 = append(dictMonoid.Semigroup0());
       var mempty3 = mempty(dictMonoid);
       return function(f) {
         return foldl(foldableList)(function(acc) {
-          var $286 = append2(acc);
+          var $286 = append22(acc);
           return function($287) {
             return $286(f($287));
           };
@@ -2226,12 +2356,12 @@
     };
   };
   var unsafeReadTagged = function(dictMonad) {
-    var pure12 = pure(applicativeExceptT(dictMonad));
+    var pure1 = pure(applicativeExceptT(dictMonad));
     var fail1 = fail(dictMonad);
     return function(tag) {
       return function(value) {
         if (tagOf(value) === tag) {
-          return pure12(unsafeFromForeign(value));
+          return pure1(unsafeFromForeign(value));
         }
         ;
         if (otherwise) {
@@ -2330,7 +2460,7 @@
     }
     return m;
   }
-  function _foldM(bind4) {
+  function _foldM(bind5) {
     return function(f) {
       return function(mz) {
         return function(m) {
@@ -2342,7 +2472,7 @@
           }
           for (var k in m) {
             if (hasOwnProperty.call(m, k)) {
-              acc = bind4(acc)(g(k));
+              acc = bind5(acc)(g(k));
             }
           }
           return acc;
@@ -2630,17 +2760,17 @@
     traverseWithIndex: function(dictApplicative) {
       var Apply0 = dictApplicative.Apply0();
       var apply2 = apply(Apply0);
-      var map6 = map(Apply0.Functor0());
-      var pure12 = pure(dictApplicative);
+      var map7 = map(Apply0.Functor0());
+      var pure1 = pure(dictApplicative);
       return function(f) {
         return function(ms) {
           return fold2(function(acc) {
             return function(k) {
               return function(v) {
-                return apply2(map6(flip(insert(k)))(acc))(f(k)(v));
+                return apply2(map7(flip(insert(k)))(acc))(f(k)(v));
               };
             };
-          })(pure12(empty2))(ms);
+          })(pure1(empty2))(ms);
         };
       };
     },
@@ -2699,6 +2829,13 @@
     };
   };
   var toObject = /* @__PURE__ */ toJsonType(caseJsonObject);
+  var caseJsonNumber = function(d) {
+    return function(f) {
+      return function(j) {
+        return _caseJson($$const(d), $$const(d), f, $$const(d), $$const(d), $$const(d), j);
+      };
+    };
+  };
   var caseJsonNull = function(d) {
     return function(f) {
       return function(j) {
@@ -2834,9 +2971,9 @@
       }
       return arr;
     }
-    return function(apply2, map6, f) {
+    return function(apply2, map7, f) {
       var buildFrom = function(x, ys) {
-        return apply2(map6(consList)(f(x)))(ys);
+        return apply2(map7(consList)(f(x)))(ys);
       };
       var go = function(acc, currentLen, xs) {
         if (currentLen === 0) {
@@ -2850,12 +2987,12 @@
         }
       };
       return function(array) {
-        var acc = map6(finalCell)(f(array[array.length - 1]));
+        var acc = map7(finalCell)(f(array[array.length - 1]));
         var result = go(acc, array.length - 1, array);
         while (result instanceof Cont) {
           result = result.fn();
         }
-        return map6(listToArray)(result);
+        return map7(listToArray)(result);
       };
     };
   }();
@@ -2865,6 +3002,11 @@
   var hasStringIterator = typeof Symbol !== "undefined" && Symbol != null && typeof Symbol.iterator !== "undefined" && typeof String.prototype[Symbol.iterator] === "function";
   var hasFromCodePoint = typeof String.prototype.fromCodePoint === "function";
   var hasCodePointAt = typeof String.prototype.codePointAt === "function";
+
+  // output/Data.String.Common/foreign.js
+  var toLower = function(s) {
+    return s.toLowerCase();
+  };
 
   // output/Data.Argonaut.Decode.Decoders/index.js
   var pure3 = /* @__PURE__ */ pure(applicativeEither);
@@ -2902,6 +3044,22 @@
   var decodeString = /* @__PURE__ */ function() {
     return caseJsonString(new Left(new TypeMismatch2("String")))(Right.create);
   }();
+  var decodeNumber = /* @__PURE__ */ function() {
+    return caseJsonNumber(new Left(new TypeMismatch2("Number")))(Right.create);
+  }();
+  var decodeMaybe = function(decoder) {
+    return function(json) {
+      if (isNull2(json)) {
+        return pure3(Nothing.value);
+      }
+      ;
+      if (otherwise) {
+        return map5(Just.create)(decoder(json));
+      }
+      ;
+      throw new Error("Failed pattern match at Data.Argonaut.Decode.Decoders (line 37, column 1 - line 41, column 38): " + [decoder.constructor.name, json.constructor.name]);
+    };
+  };
   var decodeJObject = /* @__PURE__ */ function() {
     var $50 = note(new TypeMismatch2("Object"));
     return function($51) {
@@ -2922,6 +3080,9 @@
   var decodeJsonString = {
     decodeJson: decodeString
   };
+  var decodeJsonNumber = {
+    decodeJson: decodeNumber
+  };
   var decodeJsonJson = /* @__PURE__ */ function() {
     return {
       decodeJson: Right.create
@@ -2929,6 +3090,11 @@
   }();
   var decodeJson = function(dict) {
     return dict.decodeJson;
+  };
+  var decodeJsonMaybe = function(dictDecodeJson) {
+    return {
+      decodeJson: decodeMaybe(decodeJson(dictDecodeJson))
+    };
   };
   var decodeForeignObject2 = function(dictDecodeJson) {
     return {
@@ -2944,92 +3110,86 @@
     return getField(decodeJson(dictDecodeJson));
   };
 
-  // output/Data.Argonaut.Parser/foreign.js
-  function _jsonParser(fail2, succ, s) {
-    try {
-      return succ(JSON.parse(s));
-    } catch (e) {
-      return fail2(e.message);
-    }
-  }
-
-  // output/Data.Argonaut.Parser/index.js
-  var jsonParser = function(j) {
-    return _jsonParser(Left.create, Right.create, j);
-  };
-
-  // output/Adapter.Html.HtmlHandler/index.js
-  var show3 = /* @__PURE__ */ show(/* @__PURE__ */ showMaybe(showString));
-  var bind3 = /* @__PURE__ */ bind(bindEither);
-  var decodeJson2 = /* @__PURE__ */ decodeJson(/* @__PURE__ */ decodeForeignObject2(decodeJsonJson));
-  var getField3 = /* @__PURE__ */ getField2(decodeJsonString);
-  var getFieldOptional$prime3 = /* @__PURE__ */ getFieldOptional$prime2(decodeJsonString);
-  var pure4 = /* @__PURE__ */ pure(applicativeEither);
-  var pure1 = /* @__PURE__ */ pure(applicativeAff);
-  var show12 = /* @__PURE__ */ show(showJsonDecodeError);
-  var Payload = /* @__PURE__ */ function() {
-    function Payload2(value0) {
-      this.value0 = value0;
-    }
-    ;
-    Payload2.create = function(value0) {
-      return new Payload2(value0);
+  // output/Data.Show.Generic/foreign.js
+  var intercalate3 = function(separator) {
+    return function(xs) {
+      return xs.join(separator);
     };
-    return Payload2;
-  }();
-  var showPayload = {
-    show: function(v) {
-      return "Payload {button: " + (v.value0.button + (", goods: " + (show3(v.value0.goods) + (", quantity: " + (show3(v.value0.quantity) + "}")))));
-    }
   };
-  var decodePayload = {
-    decodeJson: function(json) {
-      return bind3(decodeJson2(json))(function(obj) {
-        return bind3(getField3(obj)("button"))(function(button) {
-          return bind3(getFieldOptional$prime3(obj)("goods"))(function(goods) {
-            return bind3(getFieldOptional$prime3(obj)("quantity"))(function(quantity) {
-              return pure4(new Payload({
-                button,
-                goods,
-                quantity
-              }));
-            });
-          });
-        });
-      });
-    }
-  };
-  var decodeJson1 = /* @__PURE__ */ decodeJson(decodePayload);
-  var waitForClick = /* @__PURE__ */ bind(bindAff)(/* @__PURE__ */ toAffE(_waitForClick))(function(jsonString) {
-    var v = jsonParser(jsonString);
-    if (v instanceof Left) {
-      return pure1(new Left("Parse error: " + v.value0));
-    }
-    ;
-    if (v instanceof Right) {
-      var v1 = decodeJson1(v.value0);
-      if (v1 instanceof Left) {
-        return pure1(new Left("Decode error: " + show12(v1.value0)));
-      }
-      ;
-      if (v1 instanceof Right) {
-        return pure1(new Right(v1.value0));
-      }
-      ;
-      throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 55, column 19 - line 57, column 44): " + [v1.constructor.name]);
-    }
-    ;
-    throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 53, column 3 - line 57, column 44): " + [v.constructor.name]);
-  });
 
-  // output/Effect.Console/foreign.js
-  var log2 = function(s) {
-    return function() {
-      console.log(s);
+  // output/Data.Show.Generic/index.js
+  var append2 = /* @__PURE__ */ append(semigroupArray);
+  var genericShowArgsNoArguments = {
+    genericShowArgs: function(v) {
+      return [];
+    }
+  };
+  var genericShowArgsArgument = function(dictShow) {
+    var show4 = show(dictShow);
+    return {
+      genericShowArgs: function(v) {
+        return [show4(v)];
+      }
+    };
+  };
+  var genericShowArgs = function(dict) {
+    return dict.genericShowArgs;
+  };
+  var genericShowConstructor = function(dictGenericShowArgs) {
+    var genericShowArgs1 = genericShowArgs(dictGenericShowArgs);
+    return function(dictIsSymbol) {
+      var reflectSymbol2 = reflectSymbol(dictIsSymbol);
+      return {
+        "genericShow'": function(v) {
+          var ctor = reflectSymbol2($$Proxy.value);
+          var v1 = genericShowArgs1(v);
+          if (v1.length === 0) {
+            return ctor;
+          }
+          ;
+          return "(" + (intercalate3(" ")(append2([ctor])(v1)) + ")");
+        }
+      };
+    };
+  };
+  var genericShow$prime = function(dict) {
+    return dict["genericShow'"];
+  };
+  var genericShowSum = function(dictGenericShow) {
+    var genericShow$prime1 = genericShow$prime(dictGenericShow);
+    return function(dictGenericShow1) {
+      var genericShow$prime2 = genericShow$prime(dictGenericShow1);
+      return {
+        "genericShow'": function(v) {
+          if (v instanceof Inl) {
+            return genericShow$prime1(v.value0);
+          }
+          ;
+          if (v instanceof Inr) {
+            return genericShow$prime2(v.value0);
+          }
+          ;
+          throw new Error("Failed pattern match at Data.Show.Generic (line 26, column 1 - line 28, column 40): " + [v.constructor.name]);
+        }
+      };
+    };
+  };
+  var genericShow = function(dictGeneric) {
+    var from3 = from(dictGeneric);
+    return function(dictGenericShow) {
+      var genericShow$prime1 = genericShow$prime(dictGenericShow);
+      return function(x) {
+        return genericShow$prime1(from3(x));
+      };
     };
   };
 
   // output/Model.Types/index.js
+  var genericShowConstructor2 = /* @__PURE__ */ genericShowConstructor(genericShowArgsNoArguments);
+  var bind3 = /* @__PURE__ */ bind(bindEither);
+  var decodeJson2 = /* @__PURE__ */ decodeJson(/* @__PURE__ */ decodeJsonMaybe(decodeJsonString));
+  var pure4 = /* @__PURE__ */ pure(applicativeEither);
+  var map6 = /* @__PURE__ */ map(functorMaybe);
   var Snaika = /* @__PURE__ */ function() {
     function Snaika2() {
     }
@@ -3061,13 +3221,456 @@
     Beer2.value = new Beer2();
     return Beer2;
   }();
+  var Cloth = /* @__PURE__ */ function() {
+    function Cloth2() {
+    }
+    ;
+    Cloth2.value = new Cloth2();
+    return Cloth2;
+  }();
+  var Salt = /* @__PURE__ */ function() {
+    function Salt2() {
+    }
+    ;
+    Salt2.value = new Salt2();
+    return Salt2;
+  }();
+  var Iron = /* @__PURE__ */ function() {
+    function Iron2() {
+    }
+    ;
+    Iron2.value = new Iron2();
+    return Iron2;
+  }();
+  var Fish = /* @__PURE__ */ function() {
+    function Fish2() {
+    }
+    ;
+    Fish2.value = new Fish2();
+    return Fish2;
+  }();
+  var Honey = /* @__PURE__ */ function() {
+    function Honey2() {
+    }
+    ;
+    Honey2.value = new Honey2();
+    return Honey2;
+  }();
+  var Wine = /* @__PURE__ */ function() {
+    function Wine2() {
+    }
+    ;
+    Wine2.value = new Wine2();
+    return Wine2;
+  }();
+  var showPort = {
+    show: function(v) {
+      return "(Port " + (v + ")");
+    }
+  };
+  var genericGoods = {
+    to: function(x) {
+      if (x instanceof Inl) {
+        return Grain.value;
+      }
+      ;
+      if (x instanceof Inr && x.value0 instanceof Inl) {
+        return Beer.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && x.value0.value0 instanceof Inl)) {
+        return Cloth.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && x.value0.value0.value0 instanceof Inl))) {
+        return Salt.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && (x.value0.value0.value0 instanceof Inr && x.value0.value0.value0.value0 instanceof Inl)))) {
+        return Iron.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && (x.value0.value0.value0 instanceof Inr && (x.value0.value0.value0.value0 instanceof Inr && x.value0.value0.value0.value0.value0 instanceof Inl))))) {
+        return Fish.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && (x.value0.value0.value0 instanceof Inr && (x.value0.value0.value0.value0 instanceof Inr && (x.value0.value0.value0.value0.value0 instanceof Inr && x.value0.value0.value0.value0.value0.value0 instanceof Inl)))))) {
+        return Honey.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && (x.value0.value0.value0 instanceof Inr && (x.value0.value0.value0.value0 instanceof Inr && (x.value0.value0.value0.value0.value0 instanceof Inr && x.value0.value0.value0.value0.value0.value0 instanceof Inr)))))) {
+        return Wine.value;
+      }
+      ;
+      throw new Error("Failed pattern match at Model.Types (line 46, column 1 - line 46, column 48): " + [x.constructor.name]);
+    },
+    from: function(x) {
+      if (x instanceof Grain) {
+        return new Inl(NoArguments.value);
+      }
+      ;
+      if (x instanceof Beer) {
+        return new Inr(new Inl(NoArguments.value));
+      }
+      ;
+      if (x instanceof Cloth) {
+        return new Inr(new Inr(new Inl(NoArguments.value)));
+      }
+      ;
+      if (x instanceof Salt) {
+        return new Inr(new Inr(new Inr(new Inl(NoArguments.value))));
+      }
+      ;
+      if (x instanceof Iron) {
+        return new Inr(new Inr(new Inr(new Inr(new Inl(NoArguments.value)))));
+      }
+      ;
+      if (x instanceof Fish) {
+        return new Inr(new Inr(new Inr(new Inr(new Inr(new Inl(NoArguments.value))))));
+      }
+      ;
+      if (x instanceof Honey) {
+        return new Inr(new Inr(new Inr(new Inr(new Inr(new Inr(new Inl(NoArguments.value)))))));
+      }
+      ;
+      if (x instanceof Wine) {
+        return new Inr(new Inr(new Inr(new Inr(new Inr(new Inr(new Inr(NoArguments.value)))))));
+      }
+      ;
+      throw new Error("Failed pattern match at Model.Types (line 46, column 1 - line 46, column 48): " + [x.constructor.name]);
+    }
+  };
+  var showGoods = {
+    show: /* @__PURE__ */ genericShow(genericGoods)(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Grain";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Beer";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Cloth";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Salt";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Iron";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Fish";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Honey";
+      }
+    }))(/* @__PURE__ */ genericShowConstructor2({
+      reflectSymbol: function() {
+        return "Wine";
+      }
+    })))))))))
+  };
+  var decodePort = {
+    decodeJson: function(json) {
+      return bind3(decodeJson2(json))(function(obj) {
+        if (obj instanceof Just) {
+          return pure4(obj.value0);
+        }
+        ;
+        return new Left(new UnexpectedValue(json));
+      });
+    }
+  };
+  var decodeGoods = {
+    decodeJson: function(json) {
+      return bind3(decodeJson2(json))(function(obj) {
+        var v = map6(toLower)(obj);
+        if (v instanceof Just && v.value0 === "grain") {
+          return pure4(Grain.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "beer") {
+          return pure4(Beer.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "cloth") {
+          return pure4(Cloth.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "salt") {
+          return pure4(Salt.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "iron") {
+          return pure4(Iron.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "fish") {
+          return pure4(Fish.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "honey") {
+          return pure4(Honey.value);
+        }
+        ;
+        if (v instanceof Just && v.value0 === "wine") {
+          return pure4(Wine.value);
+        }
+        ;
+        return new Left(new UnexpectedValue(json));
+      });
+    }
+  };
+
+  // output/Controller.Buttons/index.js
+  var genericShowConstructor3 = /* @__PURE__ */ genericShowConstructor(genericShowArgsNoArguments);
+  var genericShowConstructor1 = /* @__PURE__ */ genericShowConstructor(/* @__PURE__ */ genericShowArgsArgument(/* @__PURE__ */ showRecord()()(/* @__PURE__ */ showRecordFieldsCons({
+    reflectSymbol: function() {
+      return "goods";
+    }
+  })(/* @__PURE__ */ showRecordFieldsConsNil({
+    reflectSymbol: function() {
+      return "quantity";
+    }
+  })(showNumber))(showGoods))));
+  var bind4 = /* @__PURE__ */ bind(bindEither);
+  var decodeJson3 = /* @__PURE__ */ decodeJson(/* @__PURE__ */ decodeForeignObject2(decodeJsonJson));
+  var getField3 = /* @__PURE__ */ getField2(decodeJsonString);
+  var pure5 = /* @__PURE__ */ pure(applicativeEither);
+  var getFieldOptional$prime3 = /* @__PURE__ */ getFieldOptional$prime2(decodeGoods);
+  var getFieldOptional$prime1 = /* @__PURE__ */ getFieldOptional$prime2(decodeJsonNumber);
+  var getFieldOptional$prime22 = /* @__PURE__ */ getFieldOptional$prime2(decodePort);
+  var StatusBtn = /* @__PURE__ */ function() {
+    function StatusBtn2() {
+    }
+    ;
+    StatusBtn2.value = new StatusBtn2();
+    return StatusBtn2;
+  }();
+  var TickBtn = /* @__PURE__ */ function() {
+    function TickBtn2() {
+    }
+    ;
+    TickBtn2.value = new TickBtn2();
+    return TickBtn2;
+  }();
+  var BuyBtn = /* @__PURE__ */ function() {
+    function BuyBtn2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    BuyBtn2.create = function(value0) {
+      return new BuyBtn2(value0);
+    };
+    return BuyBtn2;
+  }();
+  var SellBtn = /* @__PURE__ */ function() {
+    function SellBtn2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    SellBtn2.create = function(value0) {
+      return new SellBtn2(value0);
+    };
+    return SellBtn2;
+  }();
+  var GotoBtn = /* @__PURE__ */ function() {
+    function GotoBtn2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    GotoBtn2.create = function(value0) {
+      return new GotoBtn2(value0);
+    };
+    return GotoBtn2;
+  }();
+  var genericButton = {
+    to: function(x) {
+      if (x instanceof Inl) {
+        return StatusBtn.value;
+      }
+      ;
+      if (x instanceof Inr && x.value0 instanceof Inl) {
+        return TickBtn.value;
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && x.value0.value0 instanceof Inl)) {
+        return new BuyBtn(x.value0.value0.value0);
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && x.value0.value0.value0 instanceof Inl))) {
+        return new SellBtn(x.value0.value0.value0.value0);
+      }
+      ;
+      if (x instanceof Inr && (x.value0 instanceof Inr && (x.value0.value0 instanceof Inr && x.value0.value0.value0 instanceof Inr))) {
+        return new GotoBtn(x.value0.value0.value0.value0);
+      }
+      ;
+      throw new Error("Failed pattern match at Controller.Buttons (line 14, column 1 - line 14, column 50): " + [x.constructor.name]);
+    },
+    from: function(x) {
+      if (x instanceof StatusBtn) {
+        return new Inl(NoArguments.value);
+      }
+      ;
+      if (x instanceof TickBtn) {
+        return new Inr(new Inl(NoArguments.value));
+      }
+      ;
+      if (x instanceof BuyBtn) {
+        return new Inr(new Inr(new Inl(x.value0)));
+      }
+      ;
+      if (x instanceof SellBtn) {
+        return new Inr(new Inr(new Inr(new Inl(x.value0))));
+      }
+      ;
+      if (x instanceof GotoBtn) {
+        return new Inr(new Inr(new Inr(new Inr(x.value0))));
+      }
+      ;
+      throw new Error("Failed pattern match at Controller.Buttons (line 14, column 1 - line 14, column 50): " + [x.constructor.name]);
+    }
+  };
+  var showButton = {
+    show: /* @__PURE__ */ genericShow(genericButton)(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor3({
+      reflectSymbol: function() {
+        return "StatusBtn";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor3({
+      reflectSymbol: function() {
+        return "TickBtn";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor1({
+      reflectSymbol: function() {
+        return "BuyBtn";
+      }
+    }))(/* @__PURE__ */ genericShowSum(/* @__PURE__ */ genericShowConstructor1({
+      reflectSymbol: function() {
+        return "SellBtn";
+      }
+    }))(/* @__PURE__ */ genericShowConstructor(/* @__PURE__ */ genericShowArgsArgument(showPort))({
+      reflectSymbol: function() {
+        return "GotoBtn";
+      }
+    }))))))
+  };
+  var decodePayload = {
+    decodeJson: function(json) {
+      return bind4(decodeJson3(json))(function(obj) {
+        return bind4(getField3(obj)("button"))(function(button) {
+          if (button === "statusBtn") {
+            return pure5(StatusBtn.value);
+          }
+          ;
+          if (button === "tickBtn") {
+            return pure5(TickBtn.value);
+          }
+          ;
+          if (button === "buyBtn") {
+            return bind4(getFieldOptional$prime3(obj)("goods"))(function(v) {
+              return bind4(getFieldOptional$prime1(obj)("quantity"))(function(v1) {
+                if (v instanceof Just && v1 instanceof Just) {
+                  return pure5(new BuyBtn({
+                    goods: v.value0,
+                    quantity: v1.value0
+                  }));
+                }
+                ;
+                return new Left(new UnexpectedValue(json));
+              });
+            });
+          }
+          ;
+          if (button === "sellBtn") {
+            return bind4(getFieldOptional$prime3(obj)("goods"))(function(v) {
+              return bind4(getFieldOptional$prime1(obj)("quantity"))(function(v1) {
+                if (v instanceof Just && v1 instanceof Just) {
+                  return pure5(new SellBtn({
+                    goods: v.value0,
+                    quantity: v1.value0
+                  }));
+                }
+                ;
+                return new Left(new UnexpectedValue(json));
+              });
+            });
+          }
+          ;
+          if (button === "gotoBtn") {
+            return bind4(getFieldOptional$prime22(obj)("port"))(function(v) {
+              if (v instanceof Just) {
+                return pure5(new GotoBtn(v.value0));
+              }
+              ;
+              return new Left(new UnexpectedValue(json));
+            });
+          }
+          ;
+          return new Left(new UnexpectedValue(json));
+        });
+      });
+    }
+  };
+
+  // output/Data.Argonaut.Parser/foreign.js
+  function _jsonParser(fail2, succ, s) {
+    try {
+      return succ(JSON.parse(s));
+    } catch (e) {
+      return fail2(e.message);
+    }
+  }
+
+  // output/Data.Argonaut.Parser/index.js
+  var jsonParser = function(j) {
+    return _jsonParser(Left.create, Right.create, j);
+  };
+
+  // output/Adapter.Html.HtmlHandler/index.js
+  var pure6 = /* @__PURE__ */ pure(applicativeAff);
+  var decodeJson4 = /* @__PURE__ */ decodeJson(decodePayload);
+  var show3 = /* @__PURE__ */ show(showJsonDecodeError);
+  var waitForClick = /* @__PURE__ */ bind(bindAff)(/* @__PURE__ */ toAffE(_waitForClick))(function(jsonString) {
+    var v = jsonParser(jsonString);
+    if (v instanceof Left) {
+      return pure6(new Left("Parse error: " + v.value0));
+    }
+    ;
+    if (v instanceof Right) {
+      var v1 = decodeJson4(v.value0);
+      if (v1 instanceof Left) {
+        return pure6(new Left("Decode error: " + show3(v1.value0)));
+      }
+      ;
+      if (v1 instanceof Right) {
+        return pure6(new Right(v1.value0));
+      }
+      ;
+      throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 25, column 19 - line 27, column 44): " + [v1.constructor.name]);
+    }
+    ;
+    throw new Error("Failed pattern match at Adapter.Html.HtmlHandler (line 23, column 3 - line 27, column 44): " + [v.constructor.name]);
+  });
+
+  // output/Effect.Console/foreign.js
+  var log2 = function(s) {
+    return function() {
+      console.log(s);
+    };
+  };
 
   // output/Game/index.js
   var discard2 = /* @__PURE__ */ discard(discardUnit);
   var bind1 = /* @__PURE__ */ bind(bindAff);
   var discard22 = /* @__PURE__ */ discard2(bindAff);
   var liftEffect3 = /* @__PURE__ */ liftEffect(monadEffectAff);
-  var show13 = /* @__PURE__ */ show(/* @__PURE__ */ showEither(showString)(showPayload));
+  var show12 = /* @__PURE__ */ show(/* @__PURE__ */ showEither(showString)(showButton));
   var initState = /* @__PURE__ */ function() {
     var productionSchemas2 = [{
       product: Grain.value,
@@ -3134,7 +3737,7 @@
   }();
   var gameLoop = function(refGs) {
     return bind1(waitForClick)(function(s) {
-      return discard22(liftEffect3(log2("PRESSED: " + show13(s))))(function() {
+      return discard22(liftEffect3(log2("PRESSED: " + show12(s))))(function() {
         return gameLoop(refGs);
       });
     });

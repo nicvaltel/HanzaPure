@@ -2,10 +2,13 @@ module Model.Types where
 
 import Prelude
 
-import Data.Eq.Generic (genericEq)
+import Data.Argonaut (JsonDecodeError(..), decodeJson)
+import Data.Argonaut.Decode.Class (class DecodeJson)
+import Data.Either (Either(..))
 import Data.Generic.Rep (class Generic)
-import Data.Ord.Generic (genericCompare)
+import Data.Maybe (Maybe(..))
 import Data.Show.Generic (genericShow)
+import Data.String (toLower)
 import Data.Tuple (Tuple)
 
 newtype Port = Port String
@@ -14,6 +17,12 @@ derive instance eqPort :: Eq Port
 derive instance genericPort :: Generic Port _
 instance showPort :: Show Port where
   show = case _ of Port s -> "(Port " <> s <> ")"
+instance decodePort :: DecodeJson Port where
+  decodeJson json = do
+    obj <- decodeJson json
+    case obj of
+      Just portName -> pure (Port portName)
+      _ -> Left (UnexpectedValue json)
 
 -- Типы кораблей
 data ShipType = Cog | Snaika | Crayer
@@ -39,6 +48,19 @@ derive instance eqGoods :: Eq Goods
 derive instance ordGoods :: Ord Goods
 instance showGoods :: Show Goods where
   show = genericShow
+instance decodeGoods :: DecodeJson Goods where
+  decodeJson json = do
+    obj <- decodeJson json
+    case toLower <$> obj of
+      Just "grain" -> pure Grain
+      Just "beer" -> pure Beer
+      Just "cloth" -> pure Cloth
+      Just "salt" -> pure Salt 
+      Just "iron" -> pure Iron 
+      Just "fish" -> pure Fish 
+      Just "honey" -> pure Honey 
+      Just "wine" -> pure Wine
+      _ -> Left (UnexpectedValue json)
 
 -- Покупка/продажа
 -- Фантомные метки (эмулируют Ask/Bid на уровне типов)
