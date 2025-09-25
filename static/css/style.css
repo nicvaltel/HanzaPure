@@ -49,9 +49,36 @@ button {
 }
 
 button:hover {
-  background: #000;
-  color: #fff;
+  background: #e0e0e0;
+  color: #000;
 }
+
+/* Стиль для select — как кнопка */
+select {
+  background: none;
+  color: #000;
+  border: 1px solid #000;
+  padding: 0.4rem 1rem;
+  border-radius: 0;
+  cursor: pointer;
+  font-family: inherit;
+  /* font-size: 1rem; */
+  transition: background 0.2s ease, color 0.2s ease;
+  
+}
+
+/* При наведении */
+select:hover {
+  background: #e0e0e0;
+  color: #000;
+}
+
+/* Стрелка справа (чтобы видно было, что это select) */
+select::-ms-expand {
+  display: none; /* для IE */
+}
+
+
 
 /* Поля ввода — только нижняя граница */
 input[type="text"],

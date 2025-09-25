@@ -20,19 +20,48 @@
     </div>
 
     <div class="controls">
-      <input id="buyGoodsInput" type="text" placeholder="goods (e.g. grain)" value="grain">
+      <select id="buyGoodsInput">
+        <option value="Grain" selected>Grain</option>
+        <option value="Beer">Beer</option>
+        <option value="Cloth">Cloth</option>
+        <option value="Salt">Salt</option>
+        <option value="Iron">Iron</option>
+        <option value="Fish">Fish</option>
+        <option value="Honey">Honey</option>
+        <option value="Wine">Wine</option>
+      </select>
+
       <input id="buyQtyInput" type="number" placeholder="quantity" min="1" value="5">
       <button id="buyBtn">Buy</button>
     </div>
 
     <div class="controls">
-      <input id="sellGoodsInput" type="text" placeholder="goods (e.g. beer)" value="beer">
+      <select id="sellGoodsInput">
+        <option value="Grain" selected>Grain</option>
+        <option value="Beer">Beer</option>
+        <option value="Cloth">Cloth</option>
+        <option value="Salt">Salt</option>
+        <option value="Iron">Iron</option>
+        <option value="Fish">Fish</option>
+        <option value="Honey">Honey</option>
+        <option value="Wine">Wine</option>
+      </select>
+
       <input id="sellQtyInput" type="number" placeholder="quantity" min="1" value="14">
       <button id="sellBtn">Sell</button>
     </div>
 
     <div class="controls">
-      <input id="gotoPortInput" type="text" placeholder="port (e.g. hamburg)" value="hamburg">
+      <select id="gotoPortInput">
+        <option value="Lubeck" selected>Lubeck</option>
+        <option value="Hamburg">Hamburg</option>
+        <option value="Bremen">Bremen</option>
+        <option value="Edinburgh">Edinburgh</option>
+        <option value="London">London</option>
+        <option value="Riga">Riga</option>
+        <option value="Oslo">Oslo</option>
+      </select>
+
       <button id="gotoBtn">Go to</button>
     </div>
 
