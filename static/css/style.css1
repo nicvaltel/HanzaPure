@@ -1,0 +1,80 @@
+/* Основные стили */
+body {
+  font-family: system-ui, sans-serif;
+  background: #fff;
+  color: #000;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Заголовок */
+h1 {
+  margin: 2rem 0 1rem;
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+/* Контейнер */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 500px; /* Ширину окна менять тут */ 
+  width: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+
+/* Блоки управления */
+.controls {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Кнопки — белые, только обводка */
+button {
+  background: transparent;
+  color: #000;
+  border: 1px solid #000;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+button:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* Поля ввода */
+input[type="text"],
+input[type="number"] {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
+  flex: 1;
+  min-width: 100px;
+}
+
+#logBox {
+  background: #fafafa;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 1rem;
+  min-height: 100px;
+  max-height: 400px; /* <-- фиксируем максимальную высоту */
+  font-family: monospace;
+  overflow-y: auto; /* <-- включает вертикальную прокрутку */
+  box-sizing: border-box;
+}
