@@ -22,7 +22,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
-  max-width: 480px;
+  max-width: 800px;  /* Ширину окна менять тут */ 
   width: 100%;
   padding: 0 0 1rem;
   box-sizing: border-box;
@@ -74,7 +74,10 @@ input[type="number"] {
   padding: 0.5rem 0.7rem;
   font-size: 0.85rem;
   line-height: 1.3;
-  height: 180px;            /* фиксированная высота */
+  /* min-height: 180px; */
+  /* max-height: 400px;  */
+  /* <-- фиксируем максимальную высоту */
+  height: 400px;            /* фиксированная высота */
   overflow-y: auto;         /* скролл при переполнении */
   white-space: pre-wrap;
   box-sizing: border-box;
